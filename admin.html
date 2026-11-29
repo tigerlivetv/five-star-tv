@@ -92,13 +92,7 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 <label>Cover Image URL (အလိုအလျောက် ဖြည့်ပေးမည်)</label>
 <input id="videoCover" type="url" placeholder="https://...">
 
-<label>Video အမျိုးအစား</label>
-<select id="videoType">
-  <option value="okru">OK.ru</option>
-  <option value="telegram">Telegram</option>
-</select>
-
-<label>Video Embed / Post URL</label>
+<label>OK.ru Embed URL</label>
 <input id="videoEmbed" type="url" placeholder="https://ok.ru/videoembed/123456789">
 
 <label>အစီအစဉ်နံပါတ်</label>
@@ -337,7 +331,6 @@ function resetVideoForm(){
   $("videoEpisode").value="";
   $("videoCover").value="";
   $("videoEmbed").value="";
-  $("videoType").value="okru";
   $("videoOrder").value="0";
   $("videoDescription").value="";
   $("videoActive").checked=true;
@@ -389,7 +382,6 @@ async function loadVideos(){
         $("videoEpisode").value=v.episode_number||"";
         $("videoCover").value=v.cover_url||"";
         $("videoEmbed").value=v.ok_embed_url||"";
-        $("videoType").value=v.video_type||"okru";
         $("videoOrder").value=v.sort_order??0;
         $("videoDescription").value=v.description||"";
         $("videoActive").checked=!!v.is_active;
@@ -438,10 +430,9 @@ $("saveVideoBtn").onclick=async()=>{
   try{
     const title=$("videoTitle").value.trim();
     const embed=$("videoEmbed").value.trim();
-    const videoType=$("videoType").value;
 
     if(!title) throw new Error("Video ခေါင်းစဉ် ရေးထည့်ပါ။");
-    if(!embed) throw new Error("Video Link ထည့်ပါ။");
+    if(!embed) throw new Error("OK.ru Embed URL ထည့်ပါ။");
 
     const payload={
       title,
@@ -450,7 +441,6 @@ $("saveVideoBtn").onclick=async()=>{
         ?Number($("videoEpisode").value):null,
       cover_url:$("videoCover").value.trim(),
       ok_embed_url:embed,
-      video_type:videoType,
       sort_order:Number($("videoOrder").value||0),
       description:$("videoDescription").value.trim(),
       is_active:$("videoActive").checked

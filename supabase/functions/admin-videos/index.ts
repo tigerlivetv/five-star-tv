@@ -10,24 +10,13 @@ const json = (data: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json" },
   });
 
-const validEmbed = (value: unknown, type: string): boolean => {
+const validEmbed = (value: unknown): value is string => {
   if (typeof value !== "string" || value.length > 1000) return false;
   try {
     const u = new URL(value);
-    if (u.protocol !== "https:" || u.username || u.password || u.port) return false;
-
-    if (type === "okru") {
-      return (u.hostname === "ok.ru" || u.hostname === "www.ok.ru") &&
-        /^\/videoembed\/[A-Za-z0-9_-]+\/?$/.test(u.pathname);
-    }
-
-    if (type === "telegram") {
-      return u.hostname === "t.me" &&
-        /^\/[A-Za-z0-9_]{5,32}\/[1-9][0-9]*\/?$/.test(u.pathname) &&
-        !u.search && !u.hash;
-    }
-
-    return false;
+    return u.protocol === "https:" &&
+      (u.hostname === "ok.ru" || u.hostname === "www.ok.ru") &&
+      /^\/videoembed\/[A-Za-z0-9_-]+\/?$/.test(u.pathname);
   } catch {
     return false;
   }
@@ -124,7 +113,7 @@ Deno.serve(async (req) => {
 
     if (action === "list") {
       const r = await fetch(
-        `${url}/rest/v1/videos?select=id,title,episode_number,category,okru_video_id,video_type,description,sort_order,is_published,is_active,cover_url,ok_embed_url,created_at,updated_at&order=sort_order.asc,created_at.desc&limit=500`,
+        `${url}/rest/v1/videos?select=id,title,episode_number,category,okru_video_id,description,sort_order,is_published,is_active,cover_url,ok_embed_url,created_at,updated_at&order=sort_order.asc,created_at.desc&limit=500`,
         { headers: dbHeaders },
       );
       const data = await r.json();
@@ -135,15 +124,12 @@ Deno.serve(async (req) => {
       const title = String(body.title || "").trim();
       const category = String(body.category || "အထွေထွေ").trim();
       const embed = String(body.ok_embed_url || "").trim();
-      const videoType = String(body.video_type || "okru");
-      const videoId = videoType === "okru"
-        ? embed.match(/^https:\/\/(?:www\.)?ok\.ru\/videoembed\/([A-Za-z0-9_-]+)\/?(?:\?[^\s#]*)?$/)?.[1] || null
-        : null;
+      const videoId = embed.match(/^https:\/\/(?:www\.)?ok\.ru\/videoembed\/([A-Za-z0-9_-]+)\/?(?:\?[^\s#]*)?$/)?.[1];
 
       if (!title || title.length > 150) return json({ error: "Video ခေါင်းစဉ် မမှန်ပါ။" }, 400);
       if (category.length > 80) return json({ error: "အမျိုးအစား အလွန်ရှည်နေပါသည်။" }, 400);
-      if (!validEmbed(embed, videoType) || (videoType === "okru" && !videoId)) {
-        return json({ error: "Video Link မှန်ကန်စွာ ထည့်ပါ။ OK.ru သို့မဟုတ် Public Telegram Post Link ကို အသုံးပြုပါ။" }, 400);
+      if (!validEmbed(embed) || !videoId) {
+        return json({ error: "OK.ru videoembed link မှန်ကန်စွာ ထည့်ပါ။" }, 400);
       }
 
       const cover = body.cover_url == null ? null : String(body.cover_url).trim();
@@ -161,7 +147,6 @@ Deno.serve(async (req) => {
         category: category || "အထွေထွေ",
         episode_number: body.episode_number == null || body.episode_number === "" ? null : Number(body.episode_number),
         okru_video_id: videoId,
-        video_type: videoType,
         ok_embed_url: embed,
         cover_url: cover,
         description: String(body.description || "").slice(0, 2000),

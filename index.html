@@ -757,7 +757,7 @@ async function loadVideos() {
 
   try {
     const params = new URLSearchParams({
-      select: "id,title,episode_number,category,description,sort_order,cover_url,ok_embed_url,video_type",
+      select: "id,title,episode_number,category,description,sort_order,cover_url,ok_embed_url",
       is_active: "eq.true",
       is_published: "eq.true",
       order: "sort_order.asc,created_at.desc"
@@ -828,33 +828,16 @@ async function loadVideos() {
 
       card.addEventListener("click", () => {
         const embed = String(video.ok_embed_url || "");
-        const videoType = video.video_type || "okru";
 
         try {
           const url = new URL(embed);
 
-          if (url.protocol !== "https:" || url.username || url.password || url.port) {
-            throw new Error("Invalid URL");
-          }
-
-          if (videoType === "okru") {
-            if (
-              !["ok.ru", "www.ok.ru"].includes(url.hostname) ||
-              !/^\/videoembed\/[0-9]+\/?$/.test(url.pathname)
-            ) {
-              throw new Error("Invalid OK.ru URL");
-            }
-          } else if (videoType === "telegram") {
-            if (
-              url.hostname !== "t.me" ||
-              !/^\/[A-Za-z0-9_]{5,32}\/[1-9][0-9]*\/?$/.test(url.pathname) ||
-              url.search || url.hash
-            ) {
-              throw new Error("Invalid Telegram URL");
-            }
-            url.searchParams.set("embed", "1");
-          } else {
-            throw new Error("Unknown video type");
+          if (
+            url.protocol !== "https:" ||
+            !["ok.ru", "www.ok.ru"].includes(url.hostname) ||
+            !/^\/videoembed\/[0-9]+\/?$/.test(url.pathname)
+          ) {
+            throw new Error("Invalid embed URL");
           }
 
           const frame = document.createElement("iframe");
@@ -870,7 +853,7 @@ async function loadVideos() {
           document.body.style.overflow = "hidden";
 
         } catch (error) {
-          alert("ဒီ Video ရဲ့ Link မှားနေပါတယ်။");
+          alert("ဒီ Video ရဲ့ OK.ru Embed Link မှားနေပါတယ်။");
         }
       });
 
