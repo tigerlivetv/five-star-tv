@@ -255,6 +255,46 @@ main {
   background: #000;
 }
 
+#fullVideoFrame {
+  position: relative;
+  overflow: hidden;
+}
+.five-star-watermark {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(0,0,0,.48);
+  pointer-events: none;
+  user-select: none;
+  opacity: .82;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: .5px;
+}
+.five-star-watermark .star {
+  color: #f5c542;
+  font-size: 19px;
+  text-shadow: 0 0 5px rgba(245,197,66,.5);
+}
+.five-star-watermark .brand {
+  color: #f1f1f1;
+  text-shadow: 0 1px 3px #000;
+}
+.five-star-watermark .tv {
+  color: #fff;
+  background: #d71920;
+  padding: 3px 5px;
+  border-radius: 3px;
+  font-size: 10px;
+}
+
 #fullVideoFrame iframe {
   display: block;
   width: 100%;
@@ -843,11 +883,18 @@ async function loadVideos() {
           const frame = document.createElement("iframe");
           frame.src = url.href;
           frame.title = video.title || "FIVE STAR TV Video";
-          frame.allow = "autoplay; fullscreen; picture-in-picture";
-          frame.allowFullscreen = true;
+          frame.allow = "autoplay; picture-in-picture";
+          frame.allowFullscreen = false;
           frame.referrerPolicy = "strict-origin-when-cross-origin";
 
-          frameBox.replaceChildren(frame);
+          const watermark = document.createElement("div");
+          watermark.className = "five-star-watermark";
+          watermark.innerHTML =
+            '<span class="star">★</span>' +
+            '<span class="brand">FIVE STAR</span>' +
+            '<span class="tv">TV</span>';
+
+          frameBox.replaceChildren(frame, watermark);
           overlay.classList.add("open");
           overlay.setAttribute("aria-hidden", "false");
           document.body.style.overflow = "hidden";
