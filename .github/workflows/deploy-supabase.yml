@@ -1,0 +1,55 @@
+name: Deploy Supabase Functions
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'supabase/**'
+      - '.github/workflows/deploy-supabase.yml'
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Set Supabase Secret
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          FIVE_STAR_SECRET_KEY: ${{ secrets.FIVE_STAR_SECRET_KEY }}
+        run: |
+          supabase secrets set \
+            --project-ref ojmwlnwcbesezvxuryjc \
+            --yes \
+            "FIVE_STAR_SECRET_KEY=$FIVE_STAR_SECRET_KEY"
+
+      - name: Deploy activate-code
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy activate-code \
+            --project-ref ojmwlnwcbesezvxuryjc \
+            --yes
+
+      - name: Deploy admin-codes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy admin-codes \
+            --project-ref ojmwlnwcbesezvxuryjc \
+            --yes
+
+      - name: Deploy admin-movies
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy admin-movies \
+            --project-ref ojmwlnwcbesezvxuryjc \
+            --yes
