@@ -579,6 +579,94 @@ footer {
   }
 }
 
+
+/* FIVE STAR TV - SEPARATE MOVIES PAGE */
+#movieList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 9px;
+  padding: 8px 0 24px;
+}
+
+.movie-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+  padding: 5px;
+  gap: 7px;
+  border: 1px solid #1b3942;
+  border-radius: 9px;
+  background: #101d24;
+  color: #effafa;
+  text-align: left;
+}
+
+.movie-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #10131b;
+}
+
+.movie-info { min-width: 0; padding: 2px 3px 5px; }
+.movie-title {
+  font-size: 12px;
+  font-weight: bold;
+  line-height: 1.5;
+}
+.movie-description {
+  margin-top: 4px;
+  color: #91aeb3;
+  font-size: 10px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+#movieOverlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: #000;
+  flex-direction: column;
+}
+#movieOverlay.open { display: flex; }
+#closeMovie {
+  flex: 0 0 48px;
+  width: 100%;
+  border: 0;
+  background: #101d24;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+}
+#moviePlayerFrame {
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+#moviePlayerFrame iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 100%;
+  border: 0;
+  background: #000;
+}
+
 </style>
 </head>
 <body>
@@ -610,6 +698,12 @@ footer {
 <div id="videoList" style="margin-top:16px"></div>
 </section>
 
+<section id="moviesPage" hidden>
+  <h2>ရုပ်ရှင်များ</h2>
+  <p class="small">YouTube မှ ရုပ်ရှင်များကို ရွေးချယ်ကြည့်ရှုနိုင်ပါသည်။</p>
+  <div id="movieList" aria-live="polite"></div>
+</section>
+
 <section id="accountPage" hidden>
 <h2>အကောင့်သက်တမ်း</h2>
 <div class="account-hero">
@@ -634,6 +728,11 @@ footer {
 <div id="videoOverlay" aria-hidden="true">
   <button id="closeVideo" type="button">✕ ပိတ်မည်</button>
   <div id="fullVideoFrame"></div>
+</div>
+
+<div id="movieOverlay" aria-hidden="true">
+  <button id="closeMovie" type="button">✕ ပိတ်မည်</button>
+  <div id="moviePlayerFrame"></div>
 </div>
 
 </section>
@@ -661,25 +760,15 @@ const dateFormat = new Intl.DateTimeFormat("my-MM", {
 });
 
 function switchPage(page) {
-  const home = page !== "account";
-  document.getElementById("homePage").hidden = !home;
-  document.getElementById("accountPage").hidden = home;
+  document.getElementById("homePage").hidden = page !== "home";
+  document.getElementById("moviesPage").hidden = page !== "movies";
+  document.getElementById("accountPage").hidden = page !== "account";
 
   document.getElementById("homeTab").classList.toggle("active", page === "home");
   document.getElementById("moviesTab").classList.toggle("active", page === "movies");
   document.getElementById("accountTab").classList.toggle("active", page === "account");
 
-  if (page === "movies") {
-    requestAnimationFrame(() => {
-      const list = document.getElementById("videoList");
-      if (list) window.scrollTo({
-        top: list.getBoundingClientRect().top + window.scrollY - 12,
-        behavior: "smooth"
-      });
-    });
-  } else if (page === "home") {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 document.getElementById("homeTab").addEventListener("click", () => switchPage("home"));
@@ -698,6 +787,7 @@ function showMember(data) {
   viewerPanel.hidden = false;
   switchPage("home");
   loadVideos();
+  loadMovies();
   loadAdvertisements();
 }
 
@@ -917,6 +1007,128 @@ async function loadVideos() {
   }
 }
 
+
+
+// FIVE_STAR_SEPARATE_MOVIES
+async function loadMovies() {
+  const list = document.getElementById("movieList");
+  const overlay = document.getElementById("movieOverlay");
+  const frameBox = document.getElementById("moviePlayerFrame");
+  const closeButton = document.getElementById("closeMovie");
+
+  if (!list || !overlay || !frameBox || !closeButton) return;
+
+  function closeMovie() {
+    overlay.classList.remove("open");
+    overlay.setAttribute("aria-hidden", "true");
+    frameBox.replaceChildren();
+    document.body.style.overflow = "";
+  }
+
+  closeButton.onclick = closeMovie;
+  list.replaceChildren();
+
+  const loading = document.createElement("div");
+  loading.className = "video-message";
+  loading.textContent = "ရုပ်ရှင်များကို ရယူနေပါသည်...";
+  list.appendChild(loading);
+
+  try {
+    const params = new URLSearchParams({
+      select: "id,title,youtube_video_id,cover_url,description,sort_order",
+      is_active: "eq.true",
+      is_published: "eq.true",
+      order: "sort_order.asc,created_at.desc"
+    });
+
+    const response = await fetch(
+      SUPABASE_URL + "/rest/v1/movies?" + params.toString(),
+      {
+        method: "GET",
+        headers: {
+          "apikey": SUPABASE_KEY,
+          "Authorization": "Bearer " + SUPABASE_KEY
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Movies Server Error: HTTP " + response.status);
+    }
+
+    const movies = await response.json();
+    list.replaceChildren();
+
+    if (!Array.isArray(movies) || movies.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "video-message";
+      empty.textContent = "လောလောဆယ် ရုပ်ရှင်မရှိသေးပါ။";
+      list.appendChild(empty);
+      return;
+    }
+
+    movies.forEach(movie => {
+      const card = document.createElement("button");
+      card.type = "button";
+      card.className = "movie-card";
+
+      const img = document.createElement("img");
+      img.alt = movie.title || "Movie Cover";
+      img.loading = "lazy";
+      img.decoding = "async";
+
+      if (movie.cover_url) {
+        img.src = movie.cover_url;
+      }
+
+      const info = document.createElement("div");
+      info.className = "movie-info";
+
+      const title = document.createElement("div");
+      title.className = "movie-title";
+      title.textContent = movie.title || "Untitled Movie";
+
+      const description = document.createElement("div");
+      description.className = "movie-description";
+      description.textContent = movie.description || "";
+
+      info.append(title, description);
+      card.append(img, info);
+
+      card.addEventListener("click", () => {
+        const videoId = String(movie.youtube_video_id || "");
+
+        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
+          alert("ဒီရုပ်ရှင်ရဲ့ YouTube Video ID မှားနေပါတယ်။");
+          return;
+        }
+
+        const frame = document.createElement("iframe");
+        frame.src = "https://www.youtube.com/embed/" +
+          encodeURIComponent(videoId) + "?rel=0&autoplay=1";
+        frame.title = movie.title || "FIVE STAR TV Movie";
+        frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+
+        frameBox.replaceChildren(frame);
+        overlay.classList.add("open");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+      });
+
+      list.appendChild(card);
+    });
+
+  } catch (error) {
+    list.replaceChildren();
+    const msg = document.createElement("div");
+    msg.className = "video-message";
+    msg.textContent = "ရုပ်ရှင်များ ရယူ၍မရပါ။ Server ချိတ်ဆက်မှုကို စစ်ဆေးပါ။";
+    list.appendChild(msg);
+    console.error("FIVE STAR TV Movies Error:", error);
+  }
+}
 
 // FIVE_STAR_AD_CAROUSEL
 let advertisementTimer = null;
