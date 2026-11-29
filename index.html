@@ -883,8 +883,8 @@ async function loadVideos() {
           const frame = document.createElement("iframe");
           frame.src = url.href;
           frame.title = video.title || "FIVE STAR TV Video";
-          frame.allow = "autoplay; picture-in-picture";
-          frame.allowFullscreen = false;
+          frame.allow = "autoplay; fullscreen; picture-in-picture";
+          frame.allowFullscreen = true;
           frame.referrerPolicy = "strict-origin-when-cross-origin";
 
           const watermark = document.createElement("div");
