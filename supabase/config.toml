@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.admin-codes]
 verify_jwt = true
+
+[functions.admin-videos]
+verify_jwt = true
+
+[functions.verify-session]
+verify_jwt = false
