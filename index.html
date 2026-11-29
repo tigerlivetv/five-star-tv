@@ -247,19 +247,6 @@ main {
   font-size: 16px;
   font-weight: bold;
 }
-#customFullscreen {
-  position: absolute;
-  top: 8px;
-  right: 12px;
-  z-index: 100002;
-  padding: 7px 12px;
-  border: 1px solid rgba(255,255,255,.35);
-  border-radius: 6px;
-  background: rgba(20,20,20,.9);
-  color: white;
-  font-size: 13px;
-  font-weight: bold;
-}
 
 #fullVideoFrame {
   flex: 1 1 auto;
@@ -646,7 +633,6 @@ footer {
 
 <div id="videoOverlay" aria-hidden="true">
   <button id="closeVideo" type="button">✕ ပိတ်မည်</button>
-  <button id="customFullscreen" type="button">⛶ ချဲ့ရန်</button>
   <div id="fullVideoFrame"></div>
 </div>
 
@@ -792,7 +778,6 @@ async function loadVideos() {
   const overlay = document.getElementById("videoOverlay");
   const frameBox = document.getElementById("fullVideoFrame");
   const closeButton = document.getElementById("closeVideo");
-  const fullscreenButton = document.getElementById("customFullscreen");
 
   list.replaceChildren();
 
@@ -802,35 +787,13 @@ async function loadVideos() {
   list.appendChild(loading);
 
   function closeVideo() {
-    if (document.fullscreenElement === overlay && document.exitFullscreen) {
-      document.exitFullscreen().catch(() => {});
-    }
     overlay.classList.remove("open");
     overlay.setAttribute("aria-hidden", "true");
     frameBox.replaceChildren();
     document.body.style.overflow = "";
-    fullscreenButton.textContent = "⛶ ချဲ့ရန်";
   }
+
   closeButton.onclick = closeVideo;
-
-  fullscreenButton.onclick = async function () {
-    try {
-      if (document.fullscreenElement === overlay) {
-        await document.exitFullscreen();
-      } else if (overlay.requestFullscreen) {
-        await overlay.requestFullscreen();
-      } else {
-        alert("ဒီ Browser မှာ Fullscreen ကို မထောက်ပံ့ပါ။");
-      }
-    } catch (error) {
-      alert("Fullscreen ဖွင့်လို့မရပါ။ App ကို ပြန်ဖွင့်ပြီး စမ်းကြည့်ပါ။");
-    }
-  };
-
-  document.addEventListener("fullscreenchange", function () {
-    fullscreenButton.textContent =
-      document.fullscreenElement === overlay ? "⤢ ပြန်ချုံ့ရန်" : "⛶ ချဲ့ရန်";
-  });
 
   try {
     const params = new URLSearchParams({
@@ -920,8 +883,8 @@ async function loadVideos() {
           const frame = document.createElement("iframe");
           frame.src = url.href;
           frame.title = video.title || "FIVE STAR TV Video";
-          frame.allow = "autoplay; picture-in-picture";
-          frame.allowFullscreen = false;
+          frame.allow = "autoplay; fullscreen; picture-in-picture";
+          frame.allowFullscreen = true;
           frame.referrerPolicy = "strict-origin-when-cross-origin";
 
           const watermark = document.createElement("div");
