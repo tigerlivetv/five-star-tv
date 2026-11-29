@@ -68,6 +68,8 @@ Deno.serve(async (req) => {
     );
 
     if (!result.ok) {
+      const errorText = await result.text();
+      console.error("verify-session database error:", result.status, errorText);
       return reply({ error: "Session စစ်ဆေးရာတွင် Database အမှားရှိနေပါသည်။" }, 500);
     }
 
