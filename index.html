@@ -1035,7 +1035,7 @@ async function loadMovies() {
 
   try {
     const params = new URLSearchParams({
-      select: "id,title,youtube_video_id,cover_url,description,sort_order",
+      select: "id,title,ok_embed_url,cover_url,description,sort_order",
       is_active: "eq.true",
       is_published: "eq.true",
       order: "sort_order.asc,created_at.desc"
@@ -1096,22 +1096,28 @@ async function loadMovies() {
       card.append(img, info);
 
       card.addEventListener("click", () => {
-        const videoId = String(movie.youtube_video_id || "");
+        const embed = String(movie.ok_embed_url || "");
 
-        if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) {
-          alert("ဒီရုပ်ရှင်ရဲ့ YouTube Video ID မှားနေပါတယ်။");
-          return;
-        }
+        try {
+          const url = new URL(embed);
+          if (
+            url.protocol !== "https:" ||
+            !["ok.ru", "www.ok.ru"].includes(url.hostname.toLowerCase()) ||
+            !/^\/videoembed\/[0-9]+\/?$/.test(url.pathname)
+          ) throw new Error("Invalid OK.ru embed URL");
 
-        const frame = document.createElement("iframe");
-        frame.src = "https://www.youtube.com/embed/" +
-          encodeURIComponent(videoId) + "?rel=0&autoplay=1";
+          const frame = document.createElement("iframe");
+          frame.src = url.href;
         frame.title = movie.title || "FIVE STAR TV Movie";
         frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
         frame.allowFullscreen = true;
-        frame.referrerPolicy = "strict-origin-when-cross-origin";
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
 
-        frameBox.replaceChildren(frame);
+          frameBox.replaceChildren(frame);
+        } catch {
+          alert("ဒီရုပ်ရှင်ရဲ့ OK.ru Embed Link မှားနေပါတယ်။");
+          return;
+        }
         overlay.classList.add("open");
         overlay.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";

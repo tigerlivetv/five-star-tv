@@ -10,36 +10,18 @@ const json = (data: unknown, status = 200) =>
     headers: { ...cors, "Content-Type": "application/json" },
   });
 
-function getYoutubeId(value: unknown): string | null {
+function getOkEmbedUrl(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 1000) return null;
 
   try {
     const u = new URL(value.trim());
-    if (u.protocol !== "https:") return null;
+    if (
+      u.protocol !== "https:" ||
+      !["ok.ru", "www.ok.ru"].includes(u.hostname.toLowerCase()) ||
+      !/^\/videoembed\/[0-9]+\/?$/.test(u.pathname)
+    ) return null;
 
-    const host = u.hostname.toLowerCase();
-    let id = "";
-
-    if (host === "youtu.be") {
-      id = u.pathname.split("/").filter(Boolean)[0] || "";
-    } else if (
-      host === "youtube.com" ||
-      host === "www.youtube.com" ||
-      host === "m.youtube.com"
-    ) {
-      if (u.pathname === "/watch") {
-        id = u.searchParams.get("v") || "";
-      } else {
-        const match = u.pathname.match(
-          /^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/
-        );
-        id = match?.[1] || "";
-      }
-    } else {
-      return null;
-    }
-
-    return /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    return u.href;
   } catch {
     return null;
   }
@@ -143,7 +125,7 @@ Deno.serve(async (req) => {
 
     if (action === "list") {
       const r = await fetch(
-        `${url}/rest/v1/movies?select=id,title,youtube_url,youtube_video_id,cover_url,description,sort_order,is_active,is_published,created_at,updated_at&order=sort_order.asc,created_at.desc&limit=500`,
+        `${url}/rest/v1/movies?select=id,title,ok_embed_url,cover_url,description,sort_order,is_active,is_published,created_at,updated_at&order=sort_order.asc,created_at.desc&limit=500`,
         { headers: dbHeaders },
       );
 
@@ -155,15 +137,14 @@ Deno.serve(async (req) => {
 
     if (action === "create" || action === "update") {
       const title = String(body.title || "").trim();
-      const youtubeUrl = String(body.youtube_url || "").trim();
-      const youtubeId = getYoutubeId(youtubeUrl);
+      const okEmbedUrl = getOkEmbedUrl(body.ok_embed_url);
 
       if (!title || title.length > 150) {
         return json({ error: "Movie ခေါင်းစဉ် မမှန်ပါ။" }, 400);
       }
 
-      if (!youtubeId) {
-        return json({ error: "YouTube Link မှန်ကန်စွာ ထည့်ပါ။" }, 400);
+      if (!okEmbedUrl) {
+        return json({ error: "OK.ru Embed Link မှန်ကန်စွာ ထည့်ပါ။" }, 400);
       }
 
       const cover = body.cover_url == null ? null : String(body.cover_url).trim();
@@ -182,8 +163,7 @@ Deno.serve(async (req) => {
       const sortOrder = Number(body.sort_order);
       const payload = {
         title,
-        youtube_url: youtubeUrl,
-        youtube_video_id: youtubeId,
+        ok_embed_url: okEmbedUrl,
         cover_url: cover,
         description: String(body.description || "").slice(0, 2000),
         sort_order: Number.isInteger(sortOrder) ? sortOrder : 0,

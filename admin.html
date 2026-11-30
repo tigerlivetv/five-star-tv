@@ -163,8 +163,8 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
   <label>ရုပ်ရှင်ခေါင်းစဉ်</label>
   <input id="movieTitle" placeholder="ရုပ်ရှင်အမည်">
 
-  <label>YouTube Video URL</label>
-  <input id="movieYoutubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=...">
+  <label>OK.ru Embed URL</label>
+  <input id="movieOkEmbedUrl" type="url" placeholder="https://ok.ru/videoembed/123456789">
 
   <label>Movie Cover ပုံ</label>
   <input id="movieCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
@@ -194,7 +194,7 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
   <button id="refreshMoviesBtn" type="button" class="secondary">Movie စာရင်း ပြန်ဖွင့်မည်</button>
   <div class="tablewrap">
     <table>
-      <thead><tr><th>Cover</th><th>ခေါင်းစဉ်</th><th>YouTube</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+      <thead><tr><th>Cover</th><th>ခေါင်းစဉ်</th><th>OK.ru Link</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
       <tbody id="movieRows"></tbody>
     </table>
   </div>
@@ -708,7 +708,7 @@ function movieStatus(message){
 function resetMovieForm(){
   $("movieId").value="";
   $("movieTitle").value="";
-  $("movieYoutubeUrl").value="";
+  $("movieOkEmbedUrl").value="";
   $("movieCoverFile").value="";
   $("movieCover").value="";
   $("movieOrder").value="0";
@@ -768,7 +768,7 @@ async function loadMovies(){
 
       for(const value of [
         m.title||"",
-        m.youtube_url||"",
+        m.ok_embed_url||"",
         m.is_active?"ဖွင့်ထားသည်":"ပိတ်ထားသည်"
       ]){
         const td=document.createElement("td");
@@ -783,7 +783,7 @@ async function loadMovies(){
       edit.addEventListener("click",()=>{
         $("movieId").value=m.id;
         $("movieTitle").value=m.title||"";
-        $("movieYoutubeUrl").value=m.youtube_url||"";
+        $("movieOkEmbedUrl").value=m.ok_embed_url||"";
         $("movieCover").value=m.cover_url||"";
         $("movieOrder").value=m.sort_order??0;
         $("movieDescription").value=m.description||"";
@@ -827,13 +827,13 @@ $("saveMovieBtn").onclick=async()=>{
   btn.disabled=true;
   try{
     const title=$("movieTitle").value.trim();
-    const youtube_url=$("movieYoutubeUrl").value.trim();
+    const ok_embed_url=$("movieOkEmbedUrl").value.trim();
     if(!title) throw new Error("Movie ခေါင်းစဉ် ထည့်ပါ။");
-    if(!youtube_url) throw new Error("YouTube URL ထည့်ပါ။");
+    if(!ok_embed_url) throw new Error("OK.ru Embed URL ထည့်ပါ။");
 
     const payload={
       title,
-      youtube_url,
+      ok_embed_url,
       cover_url:$("movieCover").value.trim()||null,
       sort_order:Number($("movieOrder").value||0),
       description:$("movieDescription").value.trim(),
