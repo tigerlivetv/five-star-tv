@@ -890,7 +890,7 @@ async function loadVideos() {
       select: "id,title,episode_number,category,description,sort_order,cover_url,ok_embed_url",
       is_active: "eq.true",
       is_published: "eq.true",
-      order: "sort_order.asc,created_at.desc"
+      order: "created_at.desc"
     });
 
     const response = await fetch(
