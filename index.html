@@ -1082,6 +1082,80 @@ header {
   }
 }
 
+
+/* FIVE STAR TV VIDEO IMAGE OVERLAY */
+#footballPlayerBox:fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 99999 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  max-width: none !important;
+  border-radius: 0 !important;
+  background: #000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+}
+
+#footballPlayerBox:fullscreen #footballPlayer {
+  width: 100% !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+#footballPlayerBox:fullscreen #footballPlayer video,
+#footballPlayerBox:fullscreen #footballPlayer iframe {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: 100vh !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+}
+
+.five-star-video-logo {
+  position: absolute;
+  z-index: 100000;
+  top: 12px;
+  right: 12px;
+  width: clamp(90px, 19vw, 155px);
+  height: auto;
+  max-height: 65px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 5px rgba(0,0,0,.7));
+}
+
+.five-star-fullscreen {
+  position: absolute;
+  z-index: 100001;
+  right: 12px;
+  bottom: 12px;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255,255,255,.45);
+  border-radius: 9px;
+  background: rgba(0,0,0,.65);
+  color: white;
+  font-size: 27px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+#footballPlayerBox:fullscreen .five-star-video-logo {
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  width: clamp(105px, 16vw, 175px);
+}
+
+#footballPlayerBox:fullscreen .five-star-fullscreen {
+  bottom: max(14px, env(safe-area-inset-bottom));
+  right: max(14px, env(safe-area-inset-right));
+}
+
 </style>
 </head>
 <body>
@@ -1283,6 +1357,43 @@ async function loadFootballLive() {
   playerMessage.textContent = message;
 }
 
+
+// FIVE_STAR_IMAGE_OVERLAY
+function attachFootballOverlay(videoElement) {
+  const logo = document.createElement("img");
+  logo.src = "assets/five-star-tv-watermark.png";
+  logo.alt = "FIVE STAR TV";
+  logo.className = "five-star-video-logo";
+  logo.draggable = false;
+
+  const fullscreenButton = document.createElement("button");
+  fullscreenButton.type = "button";
+  fullscreenButton.className = "five-star-fullscreen";
+  fullscreenButton.textContent = "⛶";
+  fullscreenButton.setAttribute("aria-label", "Full Screen");
+
+  if (videoElement && videoElement.tagName === "VIDEO") {
+    videoElement.setAttribute("controlsList", "nofullscreen");
+  }
+
+  fullscreenButton.addEventListener("click", async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await playerBox.requestFullscreen();
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (error) {
+      console.warn("Fullscreen unavailable:", error);
+    }
+  });
+
+  playerBox.append(logo, fullscreenButton);
+}
+
 function createVideo() {
   const video = document.createElement("video");
   video.controls = true;
@@ -1297,6 +1408,7 @@ function createVideo() {
   });
 
   playerBox.replaceChildren(video);
+  attachFootballOverlay(video);
   playerMessage.hidden = true;
   return video;
 }
@@ -1330,6 +1442,7 @@ function playFootballStream(stream) {
     frame.style.aspectRatio = "16 / 9";
     frame.style.border = "0";
     playerBox.replaceChildren(frame);
+    attachFootballOverlay(frame);
     playerMessage.hidden = true;
     return;
   }
