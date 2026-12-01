@@ -1891,6 +1891,34 @@ async function playMatchQuality(url, quality, match) {
     showPlayerMessage("ပွဲစဉ်ဇယားကို ရယူမရပါ။");
     matchList.textContent = "ပွဲစဉ်ဇယားကို ရယူမရပါ။";
   }
+
+  // FIVE STAR TV - AUTO REFRESH MATCH LIST
+  async function refreshFootballMatches() {
+    if (document.hidden || window.__fiveStarFootballRefreshBusy) return;
+
+    window.__fiveStarFootballRefreshBusy = true;
+
+    try {
+      const latestMatches = await getFootballRows(matchesPath);
+      renderFootballMatches(latestMatches);
+    } catch (error) {
+      console.warn("Football auto refresh failed:", error);
+    } finally {
+      window.__fiveStarFootballRefreshBusy = false;
+    }
+  }
+
+  if (!window.__fiveStarFootballRefreshTimer) {
+    window.__fiveStarFootballRefreshTimer = setInterval(
+      refreshFootballMatches,
+      5000
+    );
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) refreshFootballMatches();
+    });
+  }
+
 }
 
 async function verifyStoredSession() {
