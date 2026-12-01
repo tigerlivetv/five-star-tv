@@ -1236,6 +1236,22 @@ async function playMatchQuality(url, quality, match) {
         button.type = "button";
         button.className = "football-quality-button";
         button.textContent = quality;
+
+        const qualityColors = {
+          SD: "#1976D2",
+          HD: "#168A45",
+          Low: "#E67E22"
+        };
+
+        button.style.backgroundColor = qualityColors[quality] || "#444";
+        button.style.color = "#FFFFFF";
+        button.style.border = "1px solid rgba(255,255,255,0.25)";
+        button.style.borderRadius = "7px";
+        button.style.padding = "9px 20px";
+        button.style.fontWeight = "bold";
+        button.style.fontSize = "14px";
+        button.style.cursor = "pointer";
+        button.style.minWidth = "65px";
         button.disabled = !url;
         button.title = url ? quality + " ဖြင့်ကြည့်ရန်" : quality + " Link မရှိသေးပါ";
         button.addEventListener("click", () => {
