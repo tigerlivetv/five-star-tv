@@ -815,6 +815,170 @@ header {
   border-color: #28536a;
 }
 
+
+/* PREMIUM FOOTBALL MATCH CARDS */
+.football-match {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 15px 13px 13px;
+  border: 1px solid rgba(65, 190, 220, .48);
+  border-radius: 17px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(24, 116, 151, .32), transparent 65%),
+    linear-gradient(145deg, #142e43 0%, #0b1b2b 55%, #071321 100%);
+  box-shadow:
+    0 9px 24px rgba(0,0,0,.38),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  color: #f3f8ff;
+}
+
+.football-match::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #28d5df, #e8c36a, #28d5df, transparent);
+  z-index: -1;
+}
+
+.football-match-meta {
+  align-items: center;
+  margin-bottom: 17px;
+  gap: 10px;
+  color: #b9d0df;
+  font-size: 11px;
+}
+
+.football-match-meta span:first-child {
+  color: #f1ce79;
+  font-weight: 800;
+  letter-spacing: .3px;
+  background: rgba(220, 174, 75, .12);
+  border: 1px solid rgba(220, 174, 75, .3);
+  border-radius: 20px;
+  padding: 5px 9px;
+}
+
+.football-match-meta span:last-child {
+  text-align: right;
+  line-height: 1.5;
+}
+
+.football-match-teams {
+  grid-template-columns: minmax(0,1fr) 58px minmax(0,1fr);
+  gap: 5px;
+  min-height: 100px;
+}
+
+.football-team,
+.football-team:last-child {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.football-team img {
+  width: 55px;
+  height: 55px;
+  flex: 0 0 55px;
+  padding: 5px;
+  object-fit: contain;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #dceaf1 72%, #9fb9c8 100%);
+  border: 2px solid rgba(104, 215, 231, .7);
+  box-shadow: 0 0 15px rgba(36, 190, 215, .22);
+}
+
+.football-team-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.football-vs {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 38px;
+  padding: 4px;
+  border-radius: 12px;
+  color: #ffe29a;
+  font-size: 17px;
+  font-weight: 900;
+  background: linear-gradient(145deg, rgba(205, 159, 62, .2), rgba(205, 159, 62, .06));
+  border: 1px solid rgba(235, 192, 94, .35);
+  text-shadow: 0 0 12px rgba(255, 205, 100, .35);
+}
+
+.football-status {
+  display: table;
+  margin: 13px auto 0;
+  padding: 5px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  border: 1px solid transparent;
+}
+
+.football-status.is-live {
+  color: #ffb9bd;
+  background: rgba(220, 40, 55, .18);
+  border-color: rgba(255, 85, 95, .55);
+}
+
+.football-status.is-upcoming {
+  color: #8de9f4;
+  background: rgba(30, 170, 200, .13);
+  border-color: rgba(60, 195, 220, .4);
+}
+
+.football-status.is-finished {
+  color: #c4d0d9;
+  background: rgba(150, 165, 180, .13);
+  border-color: rgba(150, 165, 180, .3);
+}
+
+.football-quality-buttons {
+  justify-content: center;
+  margin-top: 14px !important;
+  padding-top: 11px;
+  border-top: 1px solid rgba(125, 185, 205, .18);
+}
+
+.football-quality-button {
+  min-width: 76px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 4px 10px rgba(0,0,0,.22);
+}
+
+.football-quality-button:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+@media (max-width: 380px) {
+  .football-match {
+    padding: 12px 9px;
+  }
+  .football-match-teams {
+    grid-template-columns: minmax(0,1fr) 48px minmax(0,1fr);
+  }
+  .football-team img {
+    width: 47px;
+    height: 47px;
+    flex-basis: 47px;
+  }
+  .football-quality-button {
+    min-width: 68px !important;
+    padding: 8px 13px !important;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1261,6 +1425,11 @@ async function playMatchQuality(url, quality, match) {
 
       const status = document.createElement("div");
       status.className = "football-status";
+      status.classList.add(
+        match.status === "live" ? "is-live" :
+        match.status === "finished" ? "is-finished" :
+        "is-upcoming"
+      );
       status.textContent =
         match.status === "live" ? "● LIVE" :
         match.status === "finished" ? "ပွဲပြီးဆုံး" :
