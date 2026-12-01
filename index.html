@@ -1156,6 +1156,33 @@ header {
   right: max(14px, env(safe-area-inset-right));
 }
 
+
+/* FIVE STAR TV SOFT GLOW ANIMATION */
+.five-star-video-logo {
+  animation: fiveStarSoftGlow 3.2s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+@keyframes fiveStarSoftGlow {
+  0%, 100% {
+    filter:
+      drop-shadow(0 2px 5px rgba(0,0,0,.7))
+      drop-shadow(0 0 3px rgba(255,190,55,.25));
+  }
+  50% {
+    filter:
+      drop-shadow(0 2px 5px rgba(0,0,0,.7))
+      drop-shadow(0 0 13px rgba(255,190,55,.9))
+      drop-shadow(0 0 22px rgba(255,215,100,.45));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .five-star-video-logo {
+    animation: none;
+  }
+}
+
 </style>
 </head>
 <body>
