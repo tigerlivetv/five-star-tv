@@ -1464,6 +1464,34 @@ async function loadFootballLive() {
 }
 
 
+
+function showFootballRefreshButton(status = "ဘောလုံးပွဲများ မလာသေးပါက") {
+  const message = document.getElementById("footballPlayerMessage");
+  if (!message) return;
+
+  message.replaceChildren();
+
+  const statusText = document.createElement("div");
+  statusText.id = "footballRefreshStatus";
+  statusText.textContent = status;
+  statusText.style.marginBottom = "10px";
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "football-quality-button";
+  button.textContent = "⟳ ပွဲစဉ်များ ပြန်လည်ရယူရန်";
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "ပြန်လည်ရယူနေသည်...";
+    await refreshFootballMatches(true);
+    button.disabled = false;
+    button.textContent = "⟳ ပွဲစဉ်များ ပြန်လည်ရယူရန်";
+  });
+
+  message.append(statusText, button);
+}
+
 // FIVE_STAR_IMAGE_OVERLAY
 function attachFootballOverlay(videoElement) {
   const logo = document.createElement("img");
@@ -1885,7 +1913,7 @@ async function playMatchQuality(url, quality, match) {
   try {
     const matches = await getFootballRows(matchesPath);
     renderFootballMatches(matches);
-    showPlayerMessage("ကြည့်ရှုလိုသော ပွဲစဉ်၏ SD / HD / Low ကို ရွေးချယ်ပါ။");
+    showFootballRefreshButton();
   } catch (error) {
     console.error("Football matches load error:", error);
     showPlayerMessage("ပွဲစဉ်ဇယားကို ရယူမရပါ။");
@@ -1893,16 +1921,28 @@ async function playMatchQuality(url, quality, match) {
   }
 
   // FIVE STAR TV - AUTO REFRESH MATCH LIST
-  async function refreshFootballMatches() {
-    if (document.hidden || window.__fiveStarFootballRefreshBusy) return;
+  async function refreshFootballMatches(manual = false) {
+    if ((!manual && document.hidden) || window.__fiveStarFootballRefreshBusy) return;
 
     window.__fiveStarFootballRefreshBusy = true;
+
+    const status = document.getElementById("footballRefreshStatus");
+    if (manual && status) status.textContent = "ပွဲစဉ်များကို ပြန်လည်ရယူနေပါသည်...";
 
     try {
       const latestMatches = await getFootballRows(matchesPath);
       renderFootballMatches(latestMatches);
+
+      if (manual && status) {
+        status.textContent = latestMatches.length
+          ? "ပွဲစဉ်စာရင်း အသစ်ရရှိပါပြီ။"
+          : "လက်ရှိ ပွဲစဉ်မရှိသေးပါ။";
+      }
     } catch (error) {
       console.warn("Football auto refresh failed:", error);
+      if (manual && status) {
+        status.textContent = "ပွဲစဉ်ရယူမရပါ။ အင်တာနက်စစ်ပြီး ထပ်နှိပ်ပါ။";
+      }
     } finally {
       window.__fiveStarFootballRefreshBusy = false;
     }
