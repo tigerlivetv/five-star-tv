@@ -1394,6 +1394,46 @@ function attachFootballOverlay(videoElement) {
     videoElement.setAttribute("controlsList", "nofullscreen");
   }
 
+  function updateLogoPosition() {
+    const boxRect = playerBox.getBoundingClientRect();
+    const mediaRect = videoElement.getBoundingClientRect();
+
+    let contentLeft = mediaRect.left;
+    let contentTop = mediaRect.top;
+    let contentRight = mediaRect.right;
+    let contentBottom = mediaRect.bottom;
+
+    if (
+      videoElement.tagName === "VIDEO" &&
+      videoElement.videoWidth > 0 &&
+      videoElement.videoHeight > 0
+    ) {
+      const scale = Math.min(
+        mediaRect.width / videoElement.videoWidth,
+        mediaRect.height / videoElement.videoHeight
+      );
+
+      const renderedWidth = videoElement.videoWidth * scale;
+      const renderedHeight = videoElement.videoHeight * scale;
+
+      contentLeft += (mediaRect.width - renderedWidth) / 2;
+      contentTop += (mediaRect.height - renderedHeight) / 2;
+      contentRight = contentLeft + renderedWidth;
+      contentBottom = contentTop + renderedHeight;
+    }
+
+    logo.style.setProperty(
+      "top",
+      Math.max(0, contentTop - boxRect.top) + "px",
+      "important"
+    );
+    logo.style.setProperty(
+      "right",
+      Math.max(0, boxRect.right - contentRight) + "px",
+      "important"
+    );
+  }
+
   fullscreenButton.addEventListener("click", async () => {
     try {
       if (!document.fullscreenElement) {
@@ -1410,6 +1450,17 @@ function attachFootballOverlay(videoElement) {
   });
 
   playerBox.append(logo, fullscreenButton);
+
+  const observer = new ResizeObserver(updateLogoPosition);
+  observer.observe(playerBox);
+  observer.observe(videoElement);
+
+  videoElement.addEventListener("loadedmetadata", updateLogoPosition);
+  videoElement.addEventListener("resize", updateLogoPosition);
+  document.addEventListener("fullscreenchange", updateLogoPosition);
+  window.addEventListener("resize", updateLogoPosition);
+
+  requestAnimationFrame(updateLogoPosition);
 }
 
 function createVideo() {
