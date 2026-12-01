@@ -157,39 +157,6 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 
 
 
-<section class="panel" id="footballStreamPanel">
-<h2>⚽ Football Live Stream Management</h2>
-<input type="hidden" id="footballStreamId">
-<label>Stream အမည်</label>
-<input id="footballStreamLabel" placeholder="ဥပမာ - Football Live 1">
-<label>Stream URL</label>
-<input id="footballStreamUrl" type="url" placeholder="https://...">
-<label>Stream အမျိုးအစား</label>
-<select id="footballStreamType">
-<option value="hls">HLS (.m3u8)</option>
-<option value="mp4">MP4</option>
-<option value="flv">FLV</option>
-<option value="embed">Embed</option>
-</select>
-<label>အစီအစဉ်နံပါတ်</label>
-<input id="footballStreamOrder" type="number" value="0">
-<label><input id="footballStreamActive" type="checkbox" checked style="width:auto"> Customer Page တွင် ပြသမည့် Active Stream</label>
-<div class="video-actions">
-<button id="saveFootballStreamBtn" type="button">Stream သိမ်းမည်</button>
-<button id="resetFootballStreamBtn" type="button" class="secondary">အသစ်ပြန်စမည်</button>
-</div>
-<div id="footballStreamStatus" class="small"></div>
-</section>
-
-<section class="panel">
-<h2>ထည့်ထားသော Football Streams</h2>
-<button id="refreshFootballStreamsBtn" type="button" class="secondary">Stream စာရင်း ပြန်ဖွင့်မည်</button>
-<div class="tablewrap"><table>
-<thead><tr><th>အမည်</th><th>အမျိုးအစား</th><th>Active</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
-<tbody id="footballStreamRows"></tbody>
-</table></div>
-</section>
-
 <section class="panel" id="footballMatchPanel">
 <h2>⚽ Football ပွဲစဉ် ထည့်ရန် / ပြင်ရန်</h2>
 <input type="hidden" id="footballMatchId">
@@ -245,50 +212,6 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 <thead><tr><th>ပြိုင်ပွဲ / အချိန်</th><th>အသင်းများ</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
 <tbody id="footballMatchRows"></tbody>
 </table></div>
-</section>
-
-<section class="panel" id="moviePanel">
-  <h2>Movie Management</h2>
-  <input type="hidden" id="movieId">
-
-  <label>ရုပ်ရှင်ခေါင်းစဉ်</label>
-  <input id="movieTitle" placeholder="ရုပ်ရှင်အမည်">
-
-  <label>OK.ru Embed URL</label>
-  <input id="movieOkEmbedUrl" type="url" placeholder="https://ok.ru/videoembed/123456789">
-
-  <label>Movie Cover ပုံ</label>
-  <input id="movieCoverFile" type="file" accept="image/jpeg,image/png,image/webp">
-  <button id="uploadMovieCoverBtn" type="button" class="secondary">Cover ပုံ Upload တင်မည်</button>
-  <div class="small">JPG / PNG / WEBP — 5MB အထိ</div>
-
-  <label>Cover Image URL</label>
-  <input id="movieCover" type="url">
-
-  <label>အစီအစဉ်နံပါတ်</label>
-  <input id="movieOrder" type="number" value="0">
-
-  <label>ဖော်ပြချက်</label>
-  <textarea id="movieDescription" placeholder="ရုပ်ရှင်အကြောင်းအရာ"></textarea>
-
-  <label><input id="movieActive" type="checkbox" checked style="width:auto"> Customer Page တွင် ပြသမည်</label>
-
-  <div class="video-actions">
-    <button id="saveMovieBtn" type="button">Movie သိမ်းမည်</button>
-    <button id="resetMovieBtn" type="button" class="secondary">အသစ်ပြန်စမည်</button>
-  </div>
-  <div id="movieStatus" class="small"></div>
-</section>
-
-<section class="panel">
-  <h2>ထည့်ထားသော Movies</h2>
-  <button id="refreshMoviesBtn" type="button" class="secondary">Movie စာရင်း ပြန်ဖွင့်မည်</button>
-  <div class="tablewrap">
-    <table>
-      <thead><tr><th>Cover</th><th>ခေါင်းစဉ်</th><th>OK.ru Link</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
-      <tbody id="movieRows"></tbody>
-    </table>
-  </div>
 </section>
 
 <button id="logoutBtn" class="secondary">Logout</button>
@@ -364,7 +287,6 @@ async function enterDashboard(){
   await loadCodes();
   await loadVideos();
   await loadAds();
-  await loadMovies();
   await loadFootballAdmin();
 }
 $("loginBtn").onclick=async()=>{
@@ -773,181 +695,7 @@ $("refreshAdsBtn").onclick=loadAds;
 
 
 
-const movieFn="https://ojmwlnwcbesezvxuryjc.supabase.co/functions/v1/admin-movies";
 const movieApiKey="sb_publishable_HdpdY2jPa_-Q1eDUq407JQ_HI7eC9qC";
-
-async function callMovieApi(payload){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session) throw new Error("Admin Login ပြန်ဝင်ပါ။");
-  const r=await fetch(movieFn,{
-    method:"POST",
-    headers:{
-      "Content-Type":"application/json",
-      "apikey":movieApiKey,
-      "Authorization":"Bearer "+session.access_token
-    },
-    body:JSON.stringify(payload)
-  });
-  const d=await r.json();
-  if(!r.ok || d.success===false) throw new Error(d.error||"Movie လုပ်ဆောင်မှု မအောင်မြင်ပါ။");
-  return d;
-}
-
-function movieStatus(message){
-  $("movieStatus").textContent=message;
-}
-
-function resetMovieForm(){
-  $("movieId").value="";
-  $("movieTitle").value="";
-  $("movieOkEmbedUrl").value="";
-  $("movieCoverFile").value="";
-  $("movieCover").value="";
-  $("movieOrder").value="0";
-  $("movieDescription").value="";
-  $("movieActive").checked=true;
-  $("saveMovieBtn").textContent="Movie သိမ်းမည်";
-  movieStatus("");
-}
-
-$("uploadMovieCoverBtn").onclick=async()=>{
-  const btn=$("uploadMovieCoverBtn");
-  const file=$("movieCoverFile").files[0];
-  if(!file){movieStatus("Gallery မှ Cover ပုံ အရင်ရွေးပါ။");return;}
-  btn.disabled=true;
-  movieStatus("Cover ပုံ Upload တင်နေပါသည်။");
-  try{
-    const {data:{session}}=await sb.auth.getSession();
-    if(!session) throw new Error("Admin Login ပြန်ဝင်ပါ။");
-    const form=new FormData();
-    form.append("file",file);
-    const r=await fetch(movieFn,{
-      method:"POST",
-      headers:{
-        "apikey":movieApiKey,
-        "Authorization":"Bearer "+session.access_token
-      },
-      body:form
-    });
-    const d=await r.json();
-    if(!r.ok || d.success===false) throw new Error(d.error||"Cover Upload မအောင်မြင်ပါ။");
-    $("movieCover").value=d.cover_url;
-    $("movieCoverFile").value="";
-    movieStatus("Cover Upload အောင်မြင်ပါပြီ။ Movie သိမ်းနိုင်ပါပြီ။");
-  }catch(e){movieStatus(e.message);}
-  finally{btn.disabled=false;}
-};
-
-async function loadMovies(){
-  const tbody=$("movieRows");
-  tbody.replaceChildren();
-  try{
-    const d=await callMovieApi({action:"list"});
-    const movies=d.movies||[];
-    for(const m of movies){
-      const tr=document.createElement("tr");
-      const coverTd=document.createElement("td");
-      if(m.cover_url){
-        const img=document.createElement("img");
-        img.src=m.cover_url;
-        img.alt="Movie Cover";
-        img.className="video-cover";
-        coverTd.appendChild(img);
-      }else{
-        coverTd.textContent="မရှိ";
-      }
-      tr.appendChild(coverTd);
-
-      for(const value of [
-        m.title||"",
-        m.ok_embed_url||"",
-        m.is_active?"ဖွင့်ထားသည်":"ပိတ်ထားသည်"
-      ]){
-        const td=document.createElement("td");
-        td.textContent=value;
-        tr.appendChild(td);
-      }
-
-      const actions=document.createElement("td");
-      const edit=document.createElement("button");
-      edit.type="button";
-      edit.textContent="ပြင်မည်";
-      edit.addEventListener("click",()=>{
-        $("movieId").value=m.id;
-        $("movieTitle").value=m.title||"";
-        $("movieOkEmbedUrl").value=m.ok_embed_url||"";
-        $("movieCover").value=m.cover_url||"";
-        $("movieOrder").value=m.sort_order??0;
-        $("movieDescription").value=m.description||"";
-        $("movieActive").checked=!!m.is_active;
-        $("saveMovieBtn").textContent="ပြင်ဆင်ချက် သိမ်းမည်";
-        movieStatus("ပြင်ဆင်ရန် Movie ရွေးထားပါသည်။");
-        $("moviePanel").scrollIntoView({behavior:"smooth",block:"start"});
-      });
-      actions.appendChild(edit);
-
-      const del=document.createElement("button");
-      del.type="button";
-      del.textContent="ဖျက်မည်";
-      del.style.marginLeft="5px";
-      del.addEventListener("click",async()=>{
-        if(!confirm("ဒီ Movie ကို ဖျက်မှာ သေချာပါသလား။"))return;
-        try{
-          await callMovieApi({action:"delete",id:m.id});
-          movieStatus("Movie ဖျက်ပြီးပါပြီ။");
-          await loadMovies();
-        }catch(e){movieStatus(e.message);}
-      });
-      actions.appendChild(del);
-      tr.appendChild(actions);
-      tbody.appendChild(tr);
-    }
-
-    if(!movies.length){
-      const tr=document.createElement("tr");
-      const td=document.createElement("td");
-      td.colSpan=5;
-      td.textContent="Movie မရှိသေးပါ။";
-      tr.appendChild(td);
-      tbody.appendChild(tr);
-    }
-  }catch(e){movieStatus(e.message);}
-}
-
-$("saveMovieBtn").onclick=async()=>{
-  const btn=$("saveMovieBtn");
-  btn.disabled=true;
-  try{
-    const title=$("movieTitle").value.trim();
-    const ok_embed_url=$("movieOkEmbedUrl").value.trim();
-    if(!title) throw new Error("Movie ခေါင်းစဉ် ထည့်ပါ။");
-    if(!ok_embed_url) throw new Error("OK.ru Embed URL ထည့်ပါ။");
-
-    const payload={
-      title,
-      ok_embed_url,
-      cover_url:$("movieCover").value.trim()||null,
-      sort_order:Number($("movieOrder").value||0),
-      description:$("movieDescription").value.trim(),
-      is_active:$("movieActive").checked
-    };
-
-    const id=$("movieId").value;
-    if(id){payload.action="update";payload.id=id;}
-    else{payload.action="create";}
-
-    await callMovieApi(payload);
-    resetMovieForm();
-    movieStatus("Movie သိမ်းပြီးပါပြီ။");
-    await loadMovies();
-  }catch(e){movieStatus(e.message);}
-  finally{btn.disabled=false;}
-};
-
-$("resetMovieBtn").onclick=resetMovieForm;
-$("refreshMoviesBtn").onclick=loadMovies;
-
-
 const footballFn="https://ojmwlnwcbesezvxuryjc.supabase.co/functions/v1/admin-football-live";
 
 async function callFootballApi(payload){
@@ -988,14 +736,6 @@ async function uploadFootballLogo(file){
 
 function footballMessage(id,msg){$(id).textContent=msg;}
 
-function resetFootballStream(){
-  $("footballStreamId").value="";
-  $("footballStreamLabel").value="";
-  $("footballStreamUrl").value="";
-  $("footballStreamType").value="hls";
-  $("footballStreamOrder").value="0";
-  $("footballStreamActive").checked=true;
-}
 function resetFootballMatch(){
   $("footballMatchId").value="";
   $("footballCompetition").value="";
@@ -1014,46 +754,6 @@ function resetFootballMatch(){
   $("footballAwayScore").value="";
   $("footballMatchOrder").value="0";
   $("footballMatchPublished").checked=true;
-}
-
-async function loadFootballStreams(){
-  try{
-    const d=await callFootballApi({action:"list_streams"});
-    const body=$("footballStreamRows");
-    body.replaceChildren();
-    for(const item of (d.streams||[])){
-      const tr=document.createElement("tr");
-      for(const value of [item.label,item.stream_type,item.is_active?"ACTIVE":"ပိတ်ထားသည်"]){
-        const td=document.createElement("td");
-        td.textContent=value||"-";
-        tr.appendChild(td);
-      }
-      const td=document.createElement("td");
-      const edit=document.createElement("button");
-      edit.type="button";edit.textContent="ပြင်ရန်";
-      edit.onclick=()=>{
-        $("footballStreamId").value=item.id;
-        $("footballStreamLabel").value=item.label||"";
-        $("footballStreamUrl").value=item.stream_url||"";
-        $("footballStreamType").value=item.stream_type||"hls";
-        $("footballStreamOrder").value=item.sort_order||0;
-        $("footballStreamActive").checked=!!item.is_active;
-        $("footballStreamPanel").scrollIntoView({behavior:"smooth"});
-      };
-      const del=document.createElement("button");
-      del.type="button";del.className="danger";del.textContent="ဖျက်ရန်";
-      del.onclick=async()=>{
-        if(!confirm("ဒီ Stream ကို ဖျက်မှာ သေချာပါသလား။"))return;
-        try{await callFootballApi({action:"delete_stream",id:item.id});await loadFootballStreams();}
-        catch(e){footballMessage("footballStreamStatus",e.message);}
-      };
-      td.append(edit,del);tr.appendChild(td);body.appendChild(tr);
-    }
-    if(!body.children.length){
-      const tr=document.createElement("tr"),td=document.createElement("td");
-      td.colSpan=4;td.textContent="Stream မရှိသေးပါ။";tr.appendChild(td);body.appendChild(tr);
-    }
-  }catch(e){footballMessage("footballStreamStatus",e.message);}
 }
 
 function myanmarDateInput(value){
@@ -1121,31 +821,8 @@ async function loadFootballMatches(){
 }
 
 async function loadFootballAdmin(){
-  await loadFootballStreams();
   await loadFootballMatches();
 }
-
-$("saveFootballStreamBtn").onclick=async()=>{
-  const btn=$("saveFootballStreamBtn");btn.disabled=true;
-  try{
-    const label=$("footballStreamLabel").value.trim();
-    const stream_url=$("footballStreamUrl").value.trim();
-    if(!label||!stream_url)throw new Error("Stream အမည်နှင့် URL ထည့်ပါ။");
-    const payload={
-      action:"save_stream",label,stream_url,
-      stream_type:$("footballStreamType").value,
-      sort_order:Number($("footballStreamOrder").value||0),
-      is_active:$("footballStreamActive").checked
-    };
-    const id=$("footballStreamId").value;
-    if(id)payload.id=id;
-    await callFootballApi(payload);
-    resetFootballStream();
-    footballMessage("footballStreamStatus","Stream သိမ်းပြီးပါပြီ။");
-    await loadFootballStreams();
-  }catch(e){footballMessage("footballStreamStatus",e.message);}
-  finally{btn.disabled=false;}
-};
 
 $("saveFootballMatchBtn").onclick=async()=>{
   const btn=$("saveFootballMatchBtn");btn.disabled=true;
@@ -1195,9 +872,9 @@ $("uploadFootballAwayLogoBtn").onclick=async()=>{
   }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
 };
 
-$("resetFootballStreamBtn").onclick=resetFootballStream;
+
 $("resetFootballMatchBtn").onclick=resetFootballMatch;
-$("refreshFootballStreamsBtn").onclick=loadFootballStreams;
+
 $("refreshFootballMatchesBtn").onclick=loadFootballMatches;
 
 
