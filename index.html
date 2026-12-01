@@ -887,8 +887,13 @@ header {
   flex-direction: row !important;
 }
 
-.football-match-teams .football-team:last-child {
+.football-match-teams .football-team:first-child {
   flex-direction: row !important;
+  justify-content: flex-start !important;
+}
+.football-match-teams .football-team:last-child {
+  flex-direction: row-reverse !important;
+  justify-content: flex-start !important;
 }
 
 .football-match-teams .football-team img {
@@ -1210,6 +1215,45 @@ header {
   .five-star-video-logo {
     animation: none;
   }
+}
+
+
+/* FIVE STAR TEAM EDGE ALIGNMENT FIX */
+.football-match-teams {
+  grid-template-columns: minmax(0,1fr) 40px minmax(0,1fr) !important;
+  gap: 5px !important;
+}
+
+.football-match-teams .football-team:first-child {
+  flex-direction: row !important;
+  justify-content: space-between !important;
+  min-width: 0 !important;
+}
+
+.football-match-teams .football-team:last-child {
+  flex-direction: row-reverse !important;
+  justify-content: space-between !important;
+  min-width: 0 !important;
+}
+
+.football-match-teams .football-team:first-child .football-team-name {
+  flex: 1 1 auto !important;
+  text-align: right !important;
+}
+
+.football-match-teams .football-team:last-child .football-team-name {
+  flex: 1 1 auto !important;
+  text-align: left !important;
+}
+
+.football-match-teams .football-team img {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+}
+
+.football-match-teams .football-vs {
+  justify-self: center !important;
 }
 
 </style>
