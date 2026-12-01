@@ -1084,7 +1084,11 @@ header {
 
 
 /* FIVE STAR TV VIDEO IMAGE OVERLAY */
-#footballPlayerBox:fullscreen {
+#footballPlayer {
+  position: relative;
+}
+
+#footballPlayer:fullscreen {
   position: fixed !important;
   inset: 0 !important;
   z-index: 99999 !important;
@@ -1094,21 +1098,13 @@ header {
   border-radius: 0 !important;
   background: #000 !important;
   display: flex !important;
-  flex-direction: column !important;
-  justify-content: center !important;
-}
-
-#footballPlayerBox:fullscreen #footballPlayer {
-  width: 100% !important;
-  flex: 1 1 auto !important;
-  min-height: 0 !important;
-  display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+  overflow: hidden !important;
 }
 
-#footballPlayerBox:fullscreen #footballPlayer video,
-#footballPlayerBox:fullscreen #footballPlayer iframe {
+#footballPlayer:fullscreen video,
+#footballPlayer:fullscreen iframe {
   width: 100% !important;
   height: 100% !important;
   max-height: 100vh !important;
@@ -1119,11 +1115,13 @@ header {
 .five-star-video-logo {
   position: absolute;
   z-index: 100000;
-  top: 5px;
-  right: 12px;
-  width: clamp(108px, 23vw, 186px);
+  top: 2%;
+  left: 2%;
+  right: auto;
+  width: 22%;
+  max-width: 220px;
   height: auto;
-  max-height: 65px;
+  max-height: none;
   object-fit: contain;
   pointer-events: none;
   filter: drop-shadow(0 2px 5px rgba(0,0,0,.7));
@@ -1132,8 +1130,8 @@ header {
 .five-star-fullscreen {
   position: absolute;
   z-index: 100001;
-  right: 12px;
-  bottom: 12px;
+  right: 2%;
+  bottom: 2%;
   width: 40px;
   height: 40px;
   border: 1px solid rgba(255,255,255,.45);
@@ -1145,17 +1143,10 @@ header {
   cursor: pointer;
 }
 
-#footballPlayerBox:fullscreen .five-star-video-logo {
-  top: max(5px, env(safe-area-inset-top));
-  right: max(14px, env(safe-area-inset-right));
-  width: clamp(126px, 19vw, 210px);
+#footballPlayer:fullscreen .five-star-fullscreen {
+  bottom: 2%;
+  right: 2%;
 }
-
-#footballPlayerBox:fullscreen .five-star-fullscreen {
-  bottom: max(14px, env(safe-area-inset-bottom));
-  right: max(14px, env(safe-area-inset-right));
-}
-
 
 /* FIVE STAR TV SOFT GLOW ANIMATION */
 .five-star-video-logo {
