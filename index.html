@@ -969,6 +969,18 @@ async function loadFootballLive() {
     return video;
   }
 
+  async function startFootballVideo(video) {
+    try {
+      await video.play();
+      playerMessage.hidden = true;
+    } catch (error) {
+      console.warn("Autoplay blocked:", error);
+      showPlayerMessage(
+        "Player အသင့်ဖြစ်ပါပြီ။ Browser က Auto-play ကို ပိတ်ထားပါက Video ပေါ်က Play ခလုတ်ကို နှိပ်ပါ။"
+      );
+    }
+  }
+
   async function playFootballStream(stream) {
     if (!stream || !stream.stream_url) {
       showPlayerMessage("လက်ရှိ တိုက်ရိုက်ထုတ်လွှင့်မှု မရှိသေးပါ။");
@@ -985,6 +997,9 @@ async function loadFootballLive() {
       frame.allow = "autoplay; fullscreen; picture-in-picture";
       frame.allowFullscreen = true;
       frame.referrerPolicy = "strict-origin-when-cross-origin";
+      frame.style.width = "100%";
+      frame.style.aspectRatio = "16 / 9";
+      frame.style.border = "0";
       playerBox.replaceChildren(frame);
       playerMessage.hidden = true;
       return;
@@ -994,6 +1009,7 @@ async function loadFootballLive() {
       const video = createVideo();
       video.src = url;
       video.load();
+      await startFootballVideo(video);
       return;
     }
 
@@ -1004,6 +1020,7 @@ async function loadFootballLive() {
       if (video.canPlayType(hlsMime)) {
         video.src = url;
         video.load();
+        await startFootballVideo(video);
         return;
       }
 
@@ -1014,8 +1031,10 @@ async function loadFootballLive() {
 
         if (window.Hls && window.Hls.isSupported()) {
           const hls = new window.Hls();
-          hls.loadSource(url);
-          hls.attachMedia(video);
+
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            startFootballVideo(video);
+          });
 
           hls.on(window.Hls.Events.ERROR, (event, data) => {
             if (data && data.fatal) {
@@ -1023,6 +1042,9 @@ async function loadFootballLive() {
               hls.destroy();
             }
           });
+
+          hls.loadSource(url);
+          hls.attachMedia(video);
         } else {
           showPlayerMessage("ဒီ Browser မှာ HLS ဖွင့်မရပါ။");
         }
@@ -1049,6 +1071,7 @@ async function loadFootballLive() {
 
           flvPlayer.attachMediaElement(video);
           flvPlayer.load();
+          await startFootballVideo(video);
         } else {
           showPlayerMessage(
             "ဒီ Browser က FLV ဖွင့်မရပါ။ HLS (.m3u8) သို့မဟုတ် MP4 Stream အသုံးပြုပါ။"
