@@ -207,6 +207,15 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 <input id="footballAwayLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
 <button id="uploadFootballAwayLogoBtn" type="button" class="secondary">Away Logo Upload</button>
 <input id="footballAwayLogoUrl" type="url" placeholder="Away Logo URL">
+
+<label>SD Quality Link</label>
+<input id="footballSdUrl" type="url" placeholder="SD Video URL">
+
+<label>HD Quality Link</label>
+<input id="footballHdUrl" type="url" placeholder="HD Video URL">
+
+<label>Low Quality Link</label>
+<input id="footballLowUrl" type="url" placeholder="Low Video URL">
 <label>ပွဲစမည့်အချိန် (မြန်မာစံတော်ချိန်)</label>
 <input id="footballKickoff" type="datetime-local">
 <label>ပွဲအခြေအနေ</label>
@@ -996,6 +1005,9 @@ function resetFootballMatch(){
   $("footballAwayLogoFile").value="";
   $("footballHomeLogoUrl").value="";
   $("footballAwayLogoUrl").value="";
+  $("footballSdUrl").value="";
+  $("footballHdUrl").value="";
+  $("footballLowUrl").value="";
   $("footballKickoff").value="";
   $("footballMatchStatus").value="scheduled";
   $("footballHomeScore").value="";
@@ -1081,6 +1093,9 @@ async function loadFootballMatches(){
         $("footballAwayTeam").value=item.away_team||"";
         $("footballHomeLogoUrl").value=item.home_logo_url||"";
         $("footballAwayLogoUrl").value=item.away_logo_url||"";
+        $("footballSdUrl").value=item.sd_url||"";
+        $("footballHdUrl").value=item.hd_url||"";
+        $("footballLowUrl").value=item.low_url||"";
         $("footballKickoff").value=myanmarDateInput(item.kickoff_at);
         $("footballMatchStatus").value=item.status||"scheduled";
         $("footballHomeScore").value=item.home_score??"";
@@ -1144,6 +1159,9 @@ $("saveFootballMatchBtn").onclick=async()=>{
       away_team:$("footballAwayTeam").value.trim(),
       home_logo_url:$("footballHomeLogoUrl").value.trim()||null,
       away_logo_url:$("footballAwayLogoUrl").value.trim()||null,
+      sd_url:$("footballSdUrl").value.trim()||null,
+      hd_url:$("footballHdUrl").value.trim()||null,
+      low_url:$("footballLowUrl").value.trim()||null,
       kickoff_at:new Date(local+":00+06:30").toISOString(),
       status:$("footballMatchStatus").value,
       home_score:$("footballHomeScore").value===""?null:Number($("footballHomeScore").value),

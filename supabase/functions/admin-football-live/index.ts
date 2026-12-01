@@ -220,6 +220,15 @@ Deno.serve(async (req) => {
         return json({ error: "အသင်း Logo URL မမှန်ပါ။" }, 400);
       }
 
+      const sdUrl = body.sd_url ? validUrl(body.sd_url) : null;
+      const hdUrl = body.hd_url ? validUrl(body.hd_url) : null;
+      const lowUrl = body.low_url ? validUrl(body.low_url) : null;
+
+      if ((body.sd_url && !sdUrl) || (body.hd_url && !hdUrl) ||
+          (body.low_url && !lowUrl)) {
+        return json({ error: "SD / HD / Low Link URL မမှန်ပါ။" }, 400);
+      }
+
       const score = (v: unknown) =>
         v === null || v === undefined || v === "" ? null :
         Number.isInteger(Number(v)) && Number(v) >= 0 ? Number(v) : -1;
@@ -234,6 +243,9 @@ Deno.serve(async (req) => {
         away_team: awayTeam,
         home_logo_url: logoHome,
         away_logo_url: logoAway,
+        sd_url: sdUrl,
+        hd_url: hdUrl,
+        low_url: lowUrl,
         kickoff_at: kickoff.toISOString(),
         status,
         home_score: homeScore,

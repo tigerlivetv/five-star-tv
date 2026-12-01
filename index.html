@@ -1064,6 +1064,34 @@ async function loadFootballLive() {
     showPlayerMessage("ဒီ Stream Format ကို မပံ့ပိုးပါ။");
   }
 
+  async function playMatchQuality(url, quality, match) {
+    if (!url) {
+      showPlayerMessage(quality + " Stream Link မထည့်ရသေးပါ။");
+      return;
+    }
+
+    let type = "embed";
+    try {
+      const pathname = new URL(url).pathname.toLowerCase();
+      if (pathname.endsWith(".m3u8")) type = "hls";
+      else if (pathname.endsWith(".mp4")) type = "mp4";
+      else if (pathname.endsWith(".flv")) type = "flv";
+    } catch (_) {
+      showPlayerMessage("Stream URL မမှန်ပါ။");
+      return;
+    }
+
+    playerMessage.hidden = false;
+    playerMessage.textContent =
+      (match.home_team || "") + " vs " +
+      (match.away_team || "") + " - " + quality + " ကို ဖွင့်နေပါသည်...";
+
+    await playFootballStream({
+      stream_url: url,
+      stream_type: type
+    });
+  }
+
   function makeTeam(name, logoUrl) {
     const team = document.createElement("div");
     team.className = "football-team";
@@ -1153,35 +1181,50 @@ async function loadFootballLive() {
         match.status === "finished" ? "ပွဲပြီးဆုံး" :
         "လာမည့်ပွဲ";
 
-      card.append(meta, teams, status);
+      const qualityBox = document.createElement("div");
+      qualityBox.className = "football-quality-buttons";
+      qualityBox.style.display = "flex";
+      qualityBox.style.gap = "8px";
+      qualityBox.style.flexWrap = "wrap";
+      qualityBox.style.marginTop = "10px";
+
+      [
+        ["SD", match.sd_url],
+        ["HD", match.hd_url],
+        ["Low", match.low_url]
+      ].forEach(([quality, url]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "football-quality-button";
+        button.textContent = quality;
+        button.disabled = !url;
+        button.title = url ? quality + " ဖြင့်ကြည့်ရန်" : quality + " Link မရှိသေးပါ";
+        button.addEventListener("click", () => {
+          playMatchQuality(url, quality, match).catch(error => {
+            console.error("Football playback error:", error);
+            showPlayerMessage("Stream ဖွင့်ရာတွင် အမှားဖြစ်နေပါသည်။");
+          });
+        });
+        qualityBox.appendChild(button);
+      });
+
+      card.append(meta, teams, status, qualityBox);
       fragment.appendChild(card);
     });
 
     matchList.replaceChildren(fragment);
   }
 
-  const streamPath =
-    "/rest/v1/football_streams?select=id,label,stream_url,stream_type&is_active=eq.true&limit=1";
-
   const matchesPath =
-    "/rest/v1/football_matches?select=id,competition,home_team,away_team,home_logo_url,away_logo_url,kickoff_at,status,home_score,away_score&is_published=eq.true&order=kickoff_at.asc";
+    "/rest/v1/football_matches?select=id,competition,home_team,away_team,home_logo_url,away_logo_url,kickoff_at,status,home_score,away_score,sd_url,hd_url,low_url&is_published=eq.true&order=kickoff_at.asc";
 
-  const [streamResult, matchesResult] = await Promise.allSettled([
-    getFootballRows(streamPath),
-    getFootballRows(matchesPath)
-  ]);
-
-  if (streamResult.status === "fulfilled") {
-    await playFootballStream(streamResult.value[0] || null);
-  } else {
-    console.error("Football stream load error:", streamResult.reason);
-    showPlayerMessage("တိုက်ရိုက်ထုတ်လွှင့်မှုကို ရယူမရပါ။");
-  }
-
-  if (matchesResult.status === "fulfilled") {
-    renderFootballMatches(matchesResult.value);
-  } else {
-    console.error("Football matches load error:", matchesResult.reason);
+  try {
+    const matches = await getFootballRows(matchesPath);
+    renderFootballMatches(matches);
+    showPlayerMessage("ကြည့်ရှုလိုသော ပွဲစဉ်၏ SD / HD / Low ကို ရွေးချယ်ပါ။");
+  } catch (error) {
+    console.error("Football matches load error:", error);
+    showPlayerMessage("ပွဲစဉ်ဇယားကို ရယူမရပါ။");
     matchList.textContent = "ပွဲစဉ်ဇယားကို ရယူမရပါ။";
   }
 }
