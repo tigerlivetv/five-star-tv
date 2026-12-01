@@ -54,6 +54,14 @@ jobs:
             --project-ref ojmwlnwcbesezvxuryjc \
             --yes
 
+      - name: Deploy admin-football-live
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          supabase functions deploy admin-football-live \
+            --project-ref ojmwlnwcbesezvxuryjc \
+            --yes
+
       - name: Deploy verify-session
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
