@@ -156,6 +156,88 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 </section>
 
 
+
+<section class="panel" id="footballStreamPanel">
+<h2>⚽ Football Live Stream Management</h2>
+<input type="hidden" id="footballStreamId">
+<label>Stream အမည်</label>
+<input id="footballStreamLabel" placeholder="ဥပမာ - Football Live 1">
+<label>Stream URL</label>
+<input id="footballStreamUrl" type="url" placeholder="https://...">
+<label>Stream အမျိုးအစား</label>
+<select id="footballStreamType">
+<option value="hls">HLS (.m3u8)</option>
+<option value="mp4">MP4</option>
+<option value="flv">FLV</option>
+<option value="embed">Embed</option>
+</select>
+<label>အစီအစဉ်နံပါတ်</label>
+<input id="footballStreamOrder" type="number" value="0">
+<label><input id="footballStreamActive" type="checkbox" checked style="width:auto"> Customer Page တွင် ပြသမည့် Active Stream</label>
+<div class="video-actions">
+<button id="saveFootballStreamBtn" type="button">Stream သိမ်းမည်</button>
+<button id="resetFootballStreamBtn" type="button" class="secondary">အသစ်ပြန်စမည်</button>
+</div>
+<div id="footballStreamStatus" class="small"></div>
+</section>
+
+<section class="panel">
+<h2>ထည့်ထားသော Football Streams</h2>
+<button id="refreshFootballStreamsBtn" type="button" class="secondary">Stream စာရင်း ပြန်ဖွင့်မည်</button>
+<div class="tablewrap"><table>
+<thead><tr><th>အမည်</th><th>အမျိုးအစား</th><th>Active</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+<tbody id="footballStreamRows"></tbody>
+</table></div>
+</section>
+
+<section class="panel" id="footballMatchPanel">
+<h2>⚽ Football ပွဲစဉ် ထည့်ရန် / ပြင်ရန်</h2>
+<input type="hidden" id="footballMatchId">
+<label>ပြိုင်ပွဲအမည်</label>
+<input id="footballCompetition" placeholder="ဥပမာ - Premier League">
+<label>အိမ်ရှင်အသင်း</label>
+<input id="footballHomeTeam" placeholder="အသင်းအမည်">
+<label>အိမ်ရှင်အသင်း Logo</label>
+<input id="footballHomeLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="uploadFootballHomeLogoBtn" type="button" class="secondary">Home Logo Upload</button>
+<input id="footballHomeLogoUrl" type="url" placeholder="Home Logo URL">
+<label>ဧည့်သည်အသင်း</label>
+<input id="footballAwayTeam" placeholder="အသင်းအမည်">
+<label>ဧည့်သည်အသင်း Logo</label>
+<input id="footballAwayLogoFile" type="file" accept="image/jpeg,image/png,image/webp">
+<button id="uploadFootballAwayLogoBtn" type="button" class="secondary">Away Logo Upload</button>
+<input id="footballAwayLogoUrl" type="url" placeholder="Away Logo URL">
+<label>ပွဲစမည့်အချိန် (မြန်မာစံတော်ချိန်)</label>
+<input id="footballKickoff" type="datetime-local">
+<label>ပွဲအခြေအနေ</label>
+<select id="footballMatchStatus">
+<option value="scheduled">မစသေးပါ</option>
+<option value="live">LIVE</option>
+<option value="finished">ပြီးဆုံး</option>
+</select>
+<div class="video-actions">
+<div style="flex:1;min-width:100px"><label>Home Score</label><input id="footballHomeScore" type="number" min="0" placeholder="0"></div>
+<div style="flex:1;min-width:100px"><label>Away Score</label><input id="footballAwayScore" type="number" min="0" placeholder="0"></div>
+</div>
+<label>အစီအစဉ်နံပါတ်</label>
+<input id="footballMatchOrder" type="number" value="0">
+<label><input id="footballMatchPublished" type="checkbox" checked style="width:auto"> Customer Page တွင် ပြသမည်</label>
+<div class="video-actions">
+<button id="saveFootballMatchBtn" type="button">ပွဲစဉ် သိမ်းမည်</button>
+<button id="resetFootballMatchBtn" type="button" class="secondary">အသစ်ပြန်စမည်</button>
+</div>
+<div id="footballMatchStatusMessage" class="small"></div>
+</section>
+
+<section class="panel">
+<h2>ထည့်ထားသော Football ပွဲစဉ်များ</h2>
+<button id="refreshFootballMatchesBtn" type="button" class="secondary">ပွဲစဉ်စာရင်း ပြန်ဖွင့်မည်</button>
+<div class="tablewrap"><table>
+<thead><tr><th>ပြိုင်ပွဲ / အချိန်</th><th>အသင်းများ</th><th>အခြေအနေ</th><th>လုပ်ဆောင်ချက်</th></tr></thead>
+<tbody id="footballMatchRows"></tbody>
+</table></div>
+</section>
+
 <section class="panel" id="moviePanel">
   <h2>Movie Management</h2>
   <input type="hidden" id="movieId">
@@ -274,6 +356,7 @@ async function enterDashboard(){
   await loadVideos();
   await loadAds();
   await loadMovies();
+  await loadFootballAdmin();
 }
 $("loginBtn").onclick=async()=>{
   $("loginStatus").textContent="စစ်ဆေးနေပါသည်။";
@@ -854,6 +937,251 @@ $("saveMovieBtn").onclick=async()=>{
 
 $("resetMovieBtn").onclick=resetMovieForm;
 $("refreshMoviesBtn").onclick=loadMovies;
+
+
+const footballFn="https://ojmwlnwcbesezvxuryjc.supabase.co/functions/v1/admin-football-live";
+
+async function callFootballApi(payload){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Admin Login ပြန်ဝင်ပါ။");
+  const r=await fetch(footballFn,{
+    method:"POST",
+    headers:{
+      "Content-Type":"application/json",
+      "apikey":movieApiKey,
+      "Authorization":"Bearer "+session.access_token
+    },
+    body:JSON.stringify(payload)
+  });
+  const d=await r.json();
+  if(!r.ok || d.success===false) throw new Error(d.error||"Football လုပ်ဆောင်မှု မအောင်မြင်ပါ။");
+  return d;
+}
+
+async function uploadFootballLogo(file){
+  if(!file) throw new Error("Gallery မှ Logo ပုံရွေးပါ။");
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session) throw new Error("Admin Login ပြန်ဝင်ပါ။");
+  const form=new FormData();
+  form.append("file",file);
+  const r=await fetch(footballFn,{
+    method:"POST",
+    headers:{
+      "apikey":movieApiKey,
+      "Authorization":"Bearer "+session.access_token
+    },
+    body:form
+  });
+  const d=await r.json();
+  if(!r.ok || d.success===false) throw new Error(d.error||"Logo Upload မအောင်မြင်ပါ။");
+  return d.logo_url;
+}
+
+function footballMessage(id,msg){$(id).textContent=msg;}
+
+function resetFootballStream(){
+  $("footballStreamId").value="";
+  $("footballStreamLabel").value="";
+  $("footballStreamUrl").value="";
+  $("footballStreamType").value="hls";
+  $("footballStreamOrder").value="0";
+  $("footballStreamActive").checked=true;
+}
+function resetFootballMatch(){
+  $("footballMatchId").value="";
+  $("footballCompetition").value="";
+  $("footballHomeTeam").value="";
+  $("footballAwayTeam").value="";
+  $("footballHomeLogoFile").value="";
+  $("footballAwayLogoFile").value="";
+  $("footballHomeLogoUrl").value="";
+  $("footballAwayLogoUrl").value="";
+  $("footballKickoff").value="";
+  $("footballMatchStatus").value="scheduled";
+  $("footballHomeScore").value="";
+  $("footballAwayScore").value="";
+  $("footballMatchOrder").value="0";
+  $("footballMatchPublished").checked=true;
+}
+
+async function loadFootballStreams(){
+  try{
+    const d=await callFootballApi({action:"list_streams"});
+    const body=$("footballStreamRows");
+    body.replaceChildren();
+    for(const item of (d.streams||[])){
+      const tr=document.createElement("tr");
+      for(const value of [item.label,item.stream_type,item.is_active?"ACTIVE":"ပိတ်ထားသည်"]){
+        const td=document.createElement("td");
+        td.textContent=value||"-";
+        tr.appendChild(td);
+      }
+      const td=document.createElement("td");
+      const edit=document.createElement("button");
+      edit.type="button";edit.textContent="ပြင်ရန်";
+      edit.onclick=()=>{
+        $("footballStreamId").value=item.id;
+        $("footballStreamLabel").value=item.label||"";
+        $("footballStreamUrl").value=item.stream_url||"";
+        $("footballStreamType").value=item.stream_type||"hls";
+        $("footballStreamOrder").value=item.sort_order||0;
+        $("footballStreamActive").checked=!!item.is_active;
+        $("footballStreamPanel").scrollIntoView({behavior:"smooth"});
+      };
+      const del=document.createElement("button");
+      del.type="button";del.className="danger";del.textContent="ဖျက်ရန်";
+      del.onclick=async()=>{
+        if(!confirm("ဒီ Stream ကို ဖျက်မှာ သေချာပါသလား။"))return;
+        try{await callFootballApi({action:"delete_stream",id:item.id});await loadFootballStreams();}
+        catch(e){footballMessage("footballStreamStatus",e.message);}
+      };
+      td.append(edit,del);tr.appendChild(td);body.appendChild(tr);
+    }
+    if(!body.children.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=4;td.textContent="Stream မရှိသေးပါ။";tr.appendChild(td);body.appendChild(tr);
+    }
+  }catch(e){footballMessage("footballStreamStatus",e.message);}
+}
+
+function myanmarDateInput(value){
+  if(!value)return "";
+  const parts=new Intl.DateTimeFormat("sv-SE",{
+    timeZone:"Asia/Yangon",year:"numeric",month:"2-digit",day:"2-digit",
+    hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+  }).format(new Date(value));
+  return parts.replace(" ","T");
+}
+
+async function loadFootballMatches(){
+  try{
+    const d=await callFootballApi({action:"list_matches"});
+    const body=$("footballMatchRows");
+    body.replaceChildren();
+    for(const item of (d.matches||[])){
+      const tr=document.createElement("tr");
+      const date=new Intl.DateTimeFormat("my-MM",{
+        timeZone:"Asia/Yangon",dateStyle:"medium",timeStyle:"short"
+      }).format(new Date(item.kickoff_at));
+      const info=document.createElement("td");
+      info.textContent=(item.competition||"")+"\n"+date+" (မြန်မာစံတော်ချိန်)";
+      const teams=document.createElement("td");
+      teams.textContent=item.home_team+" vs "+item.away_team+
+        (item.home_score!==null&&item.away_score!==null?" ("+item.home_score+" - "+item.away_score+")":"");
+      const status=document.createElement("td");
+      status.textContent=item.status==="live"?"LIVE":item.status==="finished"?"ပြီးဆုံး":"မစသေးပါ";
+      tr.append(info,teams,status);
+      const actions=document.createElement("td");
+      const edit=document.createElement("button");
+      edit.type="button";edit.textContent="ပြင်ရန်";
+      edit.onclick=()=>{
+        $("footballMatchId").value=item.id;
+        $("footballCompetition").value=item.competition||"";
+        $("footballHomeTeam").value=item.home_team||"";
+        $("footballAwayTeam").value=item.away_team||"";
+        $("footballHomeLogoUrl").value=item.home_logo_url||"";
+        $("footballAwayLogoUrl").value=item.away_logo_url||"";
+        $("footballKickoff").value=myanmarDateInput(item.kickoff_at);
+        $("footballMatchStatus").value=item.status||"scheduled";
+        $("footballHomeScore").value=item.home_score??"";
+        $("footballAwayScore").value=item.away_score??"";
+        $("footballMatchOrder").value=item.sort_order||0;
+        $("footballMatchPublished").checked=!!item.is_published;
+        $("footballMatchPanel").scrollIntoView({behavior:"smooth"});
+      };
+      const del=document.createElement("button");
+      del.type="button";del.className="danger";del.textContent="ဖျက်ရန်";
+      del.onclick=async()=>{
+        if(!confirm("ဒီပွဲစဉ်ကို ဖျက်မှာ သေချာပါသလား။"))return;
+        try{await callFootballApi({action:"delete_match",id:item.id});await loadFootballMatches();}
+        catch(e){footballMessage("footballMatchStatusMessage",e.message);}
+      };
+      actions.append(edit,del);tr.appendChild(actions);body.appendChild(tr);
+    }
+    if(!body.children.length){
+      const tr=document.createElement("tr"),td=document.createElement("td");
+      td.colSpan=4;td.textContent="ပွဲစဉ် မရှိသေးပါ။";tr.appendChild(td);body.appendChild(tr);
+    }
+  }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
+}
+
+async function loadFootballAdmin(){
+  await loadFootballStreams();
+  await loadFootballMatches();
+}
+
+$("saveFootballStreamBtn").onclick=async()=>{
+  const btn=$("saveFootballStreamBtn");btn.disabled=true;
+  try{
+    const label=$("footballStreamLabel").value.trim();
+    const stream_url=$("footballStreamUrl").value.trim();
+    if(!label||!stream_url)throw new Error("Stream အမည်နှင့် URL ထည့်ပါ။");
+    const payload={
+      action:"save_stream",label,stream_url,
+      stream_type:$("footballStreamType").value,
+      sort_order:Number($("footballStreamOrder").value||0),
+      is_active:$("footballStreamActive").checked
+    };
+    const id=$("footballStreamId").value;
+    if(id)payload.id=id;
+    await callFootballApi(payload);
+    resetFootballStream();
+    footballMessage("footballStreamStatus","Stream သိမ်းပြီးပါပြီ။");
+    await loadFootballStreams();
+  }catch(e){footballMessage("footballStreamStatus",e.message);}
+  finally{btn.disabled=false;}
+};
+
+$("saveFootballMatchBtn").onclick=async()=>{
+  const btn=$("saveFootballMatchBtn");btn.disabled=true;
+  try{
+    const local=$("footballKickoff").value;
+    if(!local)throw new Error("ပွဲစမည့်အချိန် ထည့်ပါ။");
+    const payload={
+      action:"save_match",
+      competition:$("footballCompetition").value.trim(),
+      home_team:$("footballHomeTeam").value.trim(),
+      away_team:$("footballAwayTeam").value.trim(),
+      home_logo_url:$("footballHomeLogoUrl").value.trim()||null,
+      away_logo_url:$("footballAwayLogoUrl").value.trim()||null,
+      kickoff_at:new Date(local+":00+06:30").toISOString(),
+      status:$("footballMatchStatus").value,
+      home_score:$("footballHomeScore").value===""?null:Number($("footballHomeScore").value),
+      away_score:$("footballAwayScore").value===""?null:Number($("footballAwayScore").value),
+      sort_order:Number($("footballMatchOrder").value||0),
+      is_published:$("footballMatchPublished").checked
+    };
+    if(!payload.home_team||!payload.away_team)throw new Error("အသင်းအမည်နှစ်ခုလုံး ထည့်ပါ။");
+    const id=$("footballMatchId").value;
+    if(id)payload.id=id;
+    await callFootballApi(payload);
+    resetFootballMatch();
+    footballMessage("footballMatchStatusMessage","ပွဲစဉ် သိမ်းပြီးပါပြီ။");
+    await loadFootballMatches();
+  }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
+  finally{btn.disabled=false;}
+};
+
+$("uploadFootballHomeLogoBtn").onclick=async()=>{
+  try{
+    const url=await uploadFootballLogo($("footballHomeLogoFile").files[0]);
+    $("footballHomeLogoUrl").value=url;
+    footballMessage("footballMatchStatusMessage","Home Logo Upload အောင်မြင်ပါပြီ။");
+  }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
+};
+$("uploadFootballAwayLogoBtn").onclick=async()=>{
+  try{
+    const url=await uploadFootballLogo($("footballAwayLogoFile").files[0]);
+    $("footballAwayLogoUrl").value=url;
+    footballMessage("footballMatchStatusMessage","Away Logo Upload အောင်မြင်ပါပြီ။");
+  }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
+};
+
+$("resetFootballStreamBtn").onclick=resetFootballStream;
+$("resetFootballMatchBtn").onclick=resetFootballMatch;
+$("refreshFootballStreamsBtn").onclick=loadFootballStreams;
+$("refreshFootballMatchesBtn").onclick=loadFootballMatches;
+
 
 $("logoutBtn").onclick=async()=>{await sb.auth.signOut();$("dashboard").hidden=true;$("loginPanel").hidden=false;};
 const {data:{session}}=await sb.auth.getSession();
