@@ -1712,7 +1712,7 @@ async function playMatchQuality(url, quality, match) {
     });
   }
 
-  function makeTeam(name, logoUrl) {
+  function makeTeam(name, logoUrl, isAway = false) {
     const team = document.createElement("div");
     team.className = "football-team";
 
@@ -1720,10 +1720,31 @@ async function playMatchQuality(url, quality, match) {
       const img = document.createElement("img");
       img.src = logoUrl;
       img.alt = name || "Team";
-      img.loading = "lazy";
-      img.onerror = () => {
-        img.hidden = true;
-      };
+      img.loading = "eager";
+      img.decoding = "async";
+
+      if (isAway) {
+        img.dataset.logoRetry = "0";
+        img.onerror = () => {
+          const retries = Number(img.dataset.logoRetry || "0");
+
+          if (retries < 3) {
+            img.dataset.logoRetry = String(retries + 1);
+            setTimeout(() => {
+              if (!img.isConnected) return;
+              img.removeAttribute("src");
+              img.src = logoUrl;
+            }, 1000 * (retries + 1));
+          } else {
+            img.hidden = true;
+          }
+        };
+      } else {
+        img.onerror = () => {
+          img.hidden = true;
+        };
+      }
+
       team.appendChild(img);
     }
 
@@ -1777,7 +1798,7 @@ async function playMatchQuality(url, quality, match) {
       teams.className = "football-match-teams";
 
       const home = makeTeam(match.home_team, match.home_logo_url);
-      const away = makeTeam(match.away_team, match.away_logo_url);
+      const away = makeTeam(match.away_team, match.away_logo_url, true);
 
       const middle = document.createElement("span");
       middle.className = "football-vs";
