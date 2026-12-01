@@ -667,6 +667,103 @@ footer {
   background: #000;
 }
 
+
+/* FIVE STAR TV - FOOTBALL LIVE */
+#moviesPage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 20px;
+}
+#footballPlayerBox {
+  width: 100%;
+  background: #000;
+  border-radius: 10px;
+  overflow: hidden;
+}
+#footballPlayerMessage {
+  color: #fff;
+  text-align: center;
+  padding: 14px 8px;
+  font-size: 13px;
+}
+#footballPlayer video,
+#footballPlayer iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  background: #000;
+}
+#footballPlayer:empty {
+  display: none;
+}
+.football-heading {
+  font-size: 16px;
+  margin: 18px 0 9px;
+}
+#footballMatchList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 20px;
+}
+.football-match {
+  background: #14232d;
+  border: 1px solid #29414c;
+  border-radius: 9px;
+  padding: 9px 10px;
+  color: #fff;
+}
+.football-match-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  color: #a9c2cc;
+  font-size: 11px;
+  margin-bottom: 8px;
+}
+.football-match-teams {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: 7px;
+}
+.football-team {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: bold;
+}
+.football-team:last-child {
+  justify-content: flex-end;
+  text-align: right;
+}
+.football-team img {
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+  flex: 0 0 27px;
+}
+.football-team-name {
+  overflow-wrap: anywhere;
+}
+.football-vs {
+  color: #f5c75e;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.football-status {
+  color: #f5c75e;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 </style>
 </head>
 <body>
@@ -699,9 +796,15 @@ footer {
 </section>
 
 <section id="moviesPage" hidden>
-  <h2>ရုပ်ရှင်များ</h2>
-  <p class="small">YouTube မှ ရုပ်ရှင်များကို ရွေးချယ်ကြည့်ရှုနိုင်ပါသည်။</p>
-  <div id="movieList" aria-live="polite"></div>
+  <h2>⚽ Football Live</h2>
+  <div id="footballPlayerBox">
+    <div id="footballPlayerMessage">တိုက်ရိုက်ပွဲစဉ်ကို ရယူနေပါသည်...</div>
+    <div id="footballPlayer"></div>
+  </div>
+  <h3 class="football-heading">ပွဲစဉ်ဇယား</h3>
+  <div id="footballMatchList" aria-live="polite">
+    <div class="video-message">ပွဲစဉ်များကို ရယူနေပါသည်...</div>
+  </div>
 </section>
 
 <section id="accountPage" hidden>
@@ -721,7 +824,7 @@ footer {
 
 <nav id="bottomNav" class="bottom-nav" aria-label="အောက်ခြေမီနူး">
 <button type="button" id="homeTab" class="active"><span class="nav-icon">⌂</span><span>ပင်မစာမျက်နှာ</span></button>
-<button type="button" id="moviesTab"><span class="nav-icon">▣</span><span>ရုပ်ရှင်များ</span></button>
+<button type="button" id="moviesTab"><span class="nav-icon">⚽</span><span>Football Live</span></button>
 <button type="button" id="accountTab"><span class="nav-icon">♙</span><span>အကောင့်စစ်ရန်</span></button>
 </nav>
 
@@ -787,8 +890,300 @@ function showMember(data) {
   viewerPanel.hidden = false;
   switchPage("home");
   loadVideos();
-  loadMovies();
+  loadFootballLive();
   loadAdvertisements();
+}
+
+
+// FIVE STAR TV - FOOTBALL LIVE CUSTOMER
+function loadFootballExternalScript(src) {
+  if (!window.__fiveStarFootballScripts) {
+    window.__fiveStarFootballScripts = {};
+  }
+
+  if (window.__fiveStarFootballScripts[src]) {
+    return window.__fiveStarFootballScripts[src];
+  }
+
+  window.__fiveStarFootballScripts[src] = new Promise((resolve, reject) => {
+    const script = document.createElement("script");
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error("Player library load failed"));
+    document.head.appendChild(script);
+  });
+
+  return window.__fiveStarFootballScripts[src];
+}
+
+async function loadFootballLive() {
+  const playerBox = document.getElementById("footballPlayer");
+  const playerMessage = document.getElementById("footballPlayerMessage");
+  const matchList = document.getElementById("footballMatchList");
+
+  if (!playerBox || !playerMessage || !matchList) return;
+
+  playerBox.replaceChildren();
+  playerMessage.hidden = false;
+  playerMessage.textContent = "တိုက်ရိုက်ထုတ်လွှင့်မှုကို ရယူနေပါသည်...";
+  matchList.textContent = "ပွဲစဉ်များကို ရယူနေပါသည်...";
+
+  async function getFootballRows(path) {
+    const response = await fetch(SUPABASE_URL + path, {
+      method: "GET",
+      cache: "no-store",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY
+      }
+    });
+
+    if (!response.ok) {
+      throw new Error("Football API error: " + response.status);
+    }
+
+    return await response.json();
+  }
+
+  function showPlayerMessage(message) {
+    playerMessage.hidden = false;
+    playerMessage.textContent = message;
+  }
+
+  function createVideo() {
+    const video = document.createElement("video");
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.style.width = "100%";
+    video.style.aspectRatio = "16 / 9";
+    video.style.background = "#000";
+
+    video.addEventListener("error", () => {
+      showPlayerMessage("ဗီဒီယိုဖွင့်မရပါ။ Stream URL သို့မဟုတ် Format ကို စစ်ဆေးပါ။");
+    });
+
+    playerBox.replaceChildren(video);
+    playerMessage.hidden = true;
+    return video;
+  }
+
+  async function playFootballStream(stream) {
+    if (!stream || !stream.stream_url) {
+      showPlayerMessage("လက်ရှိ တိုက်ရိုက်ထုတ်လွှင့်မှု မရှိသေးပါ။");
+      return;
+    }
+
+    const url = stream.stream_url;
+    const type = String(stream.stream_type || "").toLowerCase();
+
+    if (type === "embed") {
+      const frame = document.createElement("iframe");
+      frame.src = url;
+      frame.title = "Football Live";
+      frame.allow = "autoplay; fullscreen; picture-in-picture";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      playerBox.replaceChildren(frame);
+      playerMessage.hidden = true;
+      return;
+    }
+
+    if (type === "mp4") {
+      const video = createVideo();
+      video.src = url;
+      video.load();
+      return;
+    }
+
+    if (type === "hls") {
+      const video = createVideo();
+      const hlsMime = "application/vnd.apple.mpegurl";
+
+      if (video.canPlayType(hlsMime)) {
+        video.src = url;
+        video.load();
+        return;
+      }
+
+      try {
+        await loadFootballExternalScript(
+          "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"
+        );
+
+        if (window.Hls && window.Hls.isSupported()) {
+          const hls = new window.Hls();
+          hls.loadSource(url);
+          hls.attachMedia(video);
+
+          hls.on(window.Hls.Events.ERROR, (event, data) => {
+            if (data && data.fatal) {
+              showPlayerMessage("HLS Stream ဖွင့်မရပါ။ Stream Server ကို စစ်ဆေးပါ။");
+              hls.destroy();
+            }
+          });
+        } else {
+          showPlayerMessage("ဒီ Browser မှာ HLS ဖွင့်မရပါ။");
+        }
+      } catch (error) {
+        console.error("HLS player error:", error);
+        showPlayerMessage("HLS Player ကို ရယူမရပါ။ Internet ကို စစ်ဆေးပါ။");
+      }
+      return;
+    }
+
+    if (type === "flv") {
+      const video = createVideo();
+
+      try {
+        await loadFootballExternalScript(
+          "https://cdn.jsdelivr.net/npm/flv.js@latest/dist/flv.min.js"
+        );
+
+        if (window.flvjs && window.flvjs.isSupported()) {
+          const flvPlayer = window.flvjs.createPlayer({
+            type: "flv",
+            url: url
+          });
+
+          flvPlayer.attachMediaElement(video);
+          flvPlayer.load();
+        } else {
+          showPlayerMessage(
+            "ဒီ Browser က FLV ဖွင့်မရပါ။ HLS (.m3u8) သို့မဟုတ် MP4 Stream အသုံးပြုပါ။"
+          );
+        }
+      } catch (error) {
+        console.error("FLV player error:", error);
+        showPlayerMessage("FLV Player ကို ရယူမရပါ။");
+      }
+      return;
+    }
+
+    showPlayerMessage("ဒီ Stream Format ကို မပံ့ပိုးပါ။");
+  }
+
+  function makeTeam(name, logoUrl) {
+    const team = document.createElement("div");
+    team.className = "football-team";
+
+    if (logoUrl) {
+      const img = document.createElement("img");
+      img.src = logoUrl;
+      img.alt = name || "Team";
+      img.loading = "lazy";
+      img.onerror = () => {
+        img.hidden = true;
+      };
+      team.appendChild(img);
+    }
+
+    const label = document.createElement("span");
+    label.className = "football-team-name";
+    label.textContent = name || "အသင်း";
+    team.appendChild(label);
+
+    return team;
+  }
+
+  function renderFootballMatches(matches) {
+    matchList.replaceChildren();
+
+    if (!Array.isArray(matches) || matches.length === 0) {
+      matchList.textContent = "ပွဲစဉ်ဇယား မရှိသေးပါ။";
+      return;
+    }
+
+    const dateFormatter = new Intl.DateTimeFormat("my-MM", {
+      timeZone: "Asia/Yangon",
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23"
+    });
+
+    const fragment = document.createDocumentFragment();
+
+    matches.forEach(match => {
+      const card = document.createElement("div");
+      card.className = "football-match";
+
+      const meta = document.createElement("div");
+      meta.className = "football-match-meta";
+
+      const competition = document.createElement("span");
+      competition.textContent = match.competition || "Football";
+
+      const kickoff = document.createElement("span");
+      const date = new Date(match.kickoff_at);
+      kickoff.textContent = Number.isNaN(date.getTime())
+        ? "-"
+        : dateFormatter.format(date) + " (မြန်မာစံတော်ချိန်)";
+
+      meta.append(competition, kickoff);
+
+      const teams = document.createElement("div");
+      teams.className = "football-match-teams";
+
+      const home = makeTeam(match.home_team, match.home_logo_url);
+      const away = makeTeam(match.away_team, match.away_logo_url);
+
+      const middle = document.createElement("span");
+      middle.className = "football-vs";
+
+      if (
+        (match.status === "live" || match.status === "finished") &&
+        match.home_score !== null &&
+        match.away_score !== null
+      ) {
+        middle.textContent = match.home_score + " - " + match.away_score;
+      } else {
+        middle.textContent = "VS";
+      }
+
+      teams.append(home, middle, away);
+
+      const status = document.createElement("div");
+      status.className = "football-status";
+      status.textContent =
+        match.status === "live" ? "● LIVE" :
+        match.status === "finished" ? "ပွဲပြီးဆုံး" :
+        "လာမည့်ပွဲ";
+
+      card.append(meta, teams, status);
+      fragment.appendChild(card);
+    });
+
+    matchList.replaceChildren(fragment);
+  }
+
+  const streamPath =
+    "/rest/v1/football_streams?select=id,label,stream_url,stream_type&is_active=eq.true&limit=1";
+
+  const matchesPath =
+    "/rest/v1/football_matches?select=id,competition,home_team,away_team,home_logo_url,away_logo_url,kickoff_at,status,home_score,away_score&is_published=eq.true&order=kickoff_at.asc";
+
+  const [streamResult, matchesResult] = await Promise.allSettled([
+    getFootballRows(streamPath),
+    getFootballRows(matchesPath)
+  ]);
+
+  if (streamResult.status === "fulfilled") {
+    await playFootballStream(streamResult.value[0] || null);
+  } else {
+    console.error("Football stream load error:", streamResult.reason);
+    showPlayerMessage("တိုက်ရိုက်ထုတ်လွှင့်မှုကို ရယူမရပါ။");
+  }
+
+  if (matchesResult.status === "fulfilled") {
+    renderFootballMatches(matchesResult.value);
+  } else {
+    console.error("Football matches load error:", matchesResult.reason);
+    matchList.textContent = "ပွဲစဉ်ဇယားကို ရယူမရပါ။";
+  }
 }
 
 async function verifyStoredSession() {
