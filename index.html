@@ -1659,13 +1659,42 @@ function playFootballStream(stream) {
         return;
       }
 
-      const hls = new window.Hls();
+      const hls = new window.Hls({
+        enableWorker: true,
+        lowLatencyMode: true,
+        backBufferLength: 30,
+        manifestLoadingTimeOut: 20000,
+        levelLoadingTimeOut: 20000,
+        fragLoadingTimeOut: 30000,
+        manifestLoadingMaxRetry: 2,
+        levelLoadingMaxRetry: 2,
+        fragLoadingMaxRetry: 2
+      });
+
       hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
+        console.log("FIVE STAR TV: HLS manifest loaded");
         startFootballVideo(video);
       });
+
       hls.on(window.Hls.Events.ERROR, (event, data) => {
+        console.error("FIVE STAR HLS ERROR:", {
+          type: data.type,
+          details: data.details,
+          fatal: data.fatal,
+          status: data.response?.code,
+          url: data.url
+        });
+
         if (data && data.fatal) {
-          showPlayerMessage("HLS Stream ဖွင့်မရပါ။ Stream Server ကို စစ်ဆေးပါ။");
+          const status = data.response?.code;
+          const detail = data.details || "Unknown error";
+
+          showPlayerMessage(
+            status === 403
+              ? "Stream Server က Video Segment ကို 403 ပိတ်ထားပါတယ်။"
+              : "HLS ဖွင့်မရပါ။ Error: " + detail
+          );
+
           hls.destroy();
         }
       });
