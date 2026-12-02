@@ -283,6 +283,48 @@ Deno.serve(async (req) => {
       return json({ success: true });
     }
 
+
+    if (action === "get_ticker") {
+      const r = await fetch(
+        `${url}/rest/v1/football_player_ticker?id=eq.1&select=*`,
+        { headers: dbHeaders },
+      );
+      const data = await r.json();
+      if (!r.ok) return json({ error: "Ticker ရယူ၍ မရပါ။" }, 500);
+      return json({ success: true, ticker: data[0] || null });
+    }
+
+    if (action === "save_ticker") {
+      const message = String(body.message || "").trim();
+      if (message.length > 500) {
+        return json({ error: "စာသား 500 characters ထက် မကျော်ရပါ။" }, 400);
+      }
+
+      const payload = {
+        id: 1,
+        message,
+        is_active: body.is_active !== false,
+        updated_at: new Date().toISOString(),
+      };
+
+      const r = await fetch(
+        `${url}/rest/v1/football_player_ticker?on_conflict=id`,
+        {
+          method: "POST",
+          headers: {
+            ...dbHeaders,
+            Prefer: "resolution=merge-duplicates,return=representation",
+          },
+          body: JSON.stringify(payload),
+        },
+      );
+      const data = await r.json();
+      if (!r.ok) {
+        return json({ error: "Ticker သိမ်း၍ မရပါ။ " + JSON.stringify(data) }, 500);
+      }
+      return json({ success: true, ticker: data[0] || null });
+    }
+
     return json({ error: "လုပ်ဆောင်ချက် မသိပါ။" }, 400);
   } catch (e) {
     console.error(e);

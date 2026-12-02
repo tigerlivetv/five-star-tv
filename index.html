@@ -1126,6 +1126,50 @@ header {
 }
 
 
+
+/* FIVE STAR TV FOOTBALL PLAYER TICKER */
+.five-star-player-ticker {
+  position: absolute !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 100002 !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: hidden !important;
+  background: rgba(18, 18, 18, .82) !important;
+  pointer-events: none !important;
+}
+.five-star-player-ticker[hidden] {
+  display: none !important;
+}
+.five-star-player-ticker-track {
+  display: flex;
+  flex: 0 0 auto;
+  width: max-content;
+  animation: fiveStarTickerScroll 24s linear infinite;
+  will-change: transform;
+}
+.five-star-player-ticker-item {
+  display: block;
+  flex: 0 0 auto;
+  width: max-content;
+  white-space: nowrap;
+  padding-right: 5rem;
+  color: #ffd400 !important;
+  font-size: 15px;
+  line-height: 36px;
+  font-weight: 700;
+}
+@keyframes fiveStarTickerScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .five-star-player-ticker-track { animation: none; }
+}
+
 /* FIVE STAR TV VIDEO IMAGE OVERLAY */
 #footballPlayer {
   position: relative;
@@ -1453,6 +1497,40 @@ async function loadFootballLive() {
     return await response.json();
   }
 
+  let footballTickerMessage = "";
+  let footballTickerActive = false;
+
+  async function refreshFootballTicker() {
+    try {
+      const rows = await getFootballRows(
+        "/rest/v1/football_player_ticker?select=message,is_active&id=eq.1"
+      );
+      const row = rows && rows.length ? rows[0] : null;
+      footballTickerMessage = row ? String(row.message || "") : "";
+      footballTickerActive = !!row && row.is_active === true;
+      document.querySelectorAll(".five-star-player-ticker").forEach((ticker) => {
+        const track = ticker.querySelector(".five-star-player-ticker-track");
+        ticker.hidden = !footballTickerActive || !footballTickerMessage.trim();
+        if (track) {
+          track.replaceChildren();
+          if (!ticker.hidden) {
+            for (let i = 0; i < 2; i++) {
+              const item = document.createElement("span");
+              item.className = "five-star-player-ticker-item";
+              item.textContent = footballTickerMessage;
+              track.appendChild(item);
+            }
+          }
+        }
+      });
+    } catch (error) {
+      console.warn("Football ticker refresh failed:", error);
+    }
+  }
+
+  refreshFootballTicker();
+  window.setInterval(refreshFootballTicker, 30000);
+
   function showPlayerMessage(message) {
     playerMessage.hidden = false;
     playerMessage.textContent = message;
@@ -1565,7 +1643,25 @@ function attachFootballOverlay(videoElement) {
     }
   });
 
-  playerBox.append(logo, fullscreenButton);
+  const ticker = document.createElement("div");
+  ticker.className = "five-star-player-ticker";
+  ticker.hidden = true;
+
+  const tickerTrack = document.createElement("div");
+  tickerTrack.className = "five-star-player-ticker-track";
+  ticker.appendChild(tickerTrack);
+
+  if (footballTickerActive && footballTickerMessage.trim()) {
+    ticker.hidden = false;
+    for (let i = 0; i < 2; i++) {
+      const item = document.createElement("span");
+      item.className = "five-star-player-ticker-item";
+      item.textContent = footballTickerMessage;
+      tickerTrack.appendChild(item);
+    }
+  }
+
+  playerBox.append(logo, fullscreenButton, ticker);
 
   const observer = new ResizeObserver(updateLogoPosition);
   observer.observe(playerBox);

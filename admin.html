@@ -205,6 +205,20 @@ textarea{width:100%;padding:13px;border:1px solid #ccd8e8;border-radius:9px;font
 <div id="footballMatchStatusMessage" class="small"></div>
 </section>
 
+<section class="panel" id="footballTickerPanel">
+<h2>📢 Football Player အောက်ခြေစာတန်း</h2>
+<label>ပြသမည့်စာသား (အများဆုံး 500 characters)</label>
+<textarea id="footballTickerText" rows="3" maxlength="500"
+  placeholder="ဥပမာ - FIVE STAR TV မှ ကြိုဆိုပါသည်။"></textarea>
+<label><input id="footballTickerActive" type="checkbox" checked style="width:auto">
+ Customer Player တွင် ပြသမည်</label>
+<div class="video-actions">
+  <button id="saveFootballTickerBtn" type="button">စာတန်း သိမ်းမည်</button>
+  <button id="refreshFootballTickerBtn" type="button" class="secondary">ပြန်ဖတ်မည်</button>
+</div>
+<div id="footballTickerStatus" class="small"></div>
+</section>
+
 <section class="panel">
 <h2>ထည့်ထားသော Football ပွဲစဉ်များ</h2>
 <button id="refreshFootballMatchesBtn" type="button" class="secondary">ပွဲစဉ်စာရင်း ပြန်ဖွင့်မည်</button>
@@ -820,8 +834,41 @@ async function loadFootballMatches(){
   }catch(e){footballMessage("footballMatchStatusMessage",e.message);}
 }
 
+async function loadFootballTicker(){
+  try{
+    const d=await callFootballApi({action:"get_ticker"});
+    const row=d.ticker||{};
+    $("footballTickerText").value=row.message||"";
+    $("footballTickerActive").checked=row.is_active!==false;
+    footballMessage("footballTickerStatus","Ticker စာသား ရယူပြီးပါပြီ။");
+  }catch(e){
+    footballMessage("footballTickerStatus",e.message);
+  }
+}
+
+$("saveFootballTickerBtn").onclick=async()=>{
+  const btn=$("saveFootballTickerBtn");
+  btn.disabled=true;
+  try{
+    const message=$("footballTickerText").value.trim();
+    if(message.length>500) throw new Error("စာသား 500 characters ထက် မကျော်ရပါ။");
+    await callFootballApi({
+      action:"save_ticker",
+      message,
+      is_active:$("footballTickerActive").checked
+    });
+    footballMessage("footballTickerStatus","Ticker စာသား သိမ်းပြီးပါပြီ။");
+  }catch(e){
+    footballMessage("footballTickerStatus",e.message);
+  }finally{
+    btn.disabled=false;
+  }
+};
+$("refreshFootballTickerBtn").onclick=loadFootballTicker;
+
 async function loadFootballAdmin(){
   await loadFootballMatches();
+  await loadFootballTicker();
 }
 
 $("saveFootballMatchBtn").onclick=async()=>{
