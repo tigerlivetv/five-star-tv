@@ -1733,34 +1733,6 @@ function playFootballStream(stream) {
   showPlayerMessage("ဒီ Stream Format ကို မပံ့ပိုးပါ။");
 }
 
-function openFootballVlc(url) {
-  try {
-    const parsed = new URL(url);
-
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      alert("VLC အတွက် HTTP/HTTPS Link သာ အသုံးပြုနိုင်ပါသည်။");
-      return;
-    }
-
-    if (/Android/i.test(navigator.userAgent)) {
-      const intentUrl =
-        "intent://" + parsed.host + parsed.pathname +
-        parsed.search + parsed.hash +
-        "#Intent;scheme=" + parsed.protocol.slice(0, -1) +
-        ";package=org.videolan.vlc" +
-        ";action=android.intent.action.VIEW" +
-        ";type=video/*;end";
-
-      window.location.href = intentUrl;
-    } else {
-      window.open(url, "_blank", "noopener");
-    }
-  } catch (error) {
-    console.error("VLC open error:", error);
-    alert("Stream URL မမှန်ပါ။");
-  }
-}
-
 async function playMatchQuality(url, quality, match) {
     if (!url) {
       showPlayerMessage(quality + " Stream Link မထည့်ရသေးပါ။");
@@ -1954,23 +1926,7 @@ async function playMatchQuality(url, quality, match) {
             showPlayerMessage("Stream ဖွင့်ရာတွင် အမှားဖြစ်နေပါသည်။");
           });
         });
-        const vlcButton = document.createElement("button");
-        vlcButton.type = "button";
-        vlcButton.className = "football-quality-button";
-        vlcButton.textContent = "VLC";
-        vlcButton.disabled = !url;
-        vlcButton.title = url ? quality + " ကို VLC ဖြင့်ဖွင့်ရန်" : "Link မရှိသေးပါ";
-        vlcButton.style.backgroundColor = "#7952b3";
-        vlcButton.style.color = "#FFFFFF";
-        vlcButton.style.border = "1px solid rgba(255,255,255,0.25)";
-        vlcButton.style.borderRadius = "7px";
-        vlcButton.style.padding = "9px 14px";
-        vlcButton.style.fontWeight = "bold";
-        vlcButton.style.fontSize = "14px";
-        vlcButton.style.cursor = "pointer";
-        vlcButton.addEventListener("click", () => openFootballVlc(url));
-
-        qualityBox.append(button, vlcButton);
+        qualityBox.appendChild(button);
       });
 
       card.append(meta, teams, status, qualityBox);
