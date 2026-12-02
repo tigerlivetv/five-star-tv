@@ -1748,9 +1748,8 @@ function openFootballVlc(url) {
         parsed.search + parsed.hash +
         "#Intent;scheme=" + parsed.protocol.slice(0, -1) +
         ";package=org.videolan.vlc" +
-        ";type=video/*" +
-        ";S.browser_fallback_url=" + encodeURIComponent(url) +
-        ";end";
+        ";action=android.intent.action.VIEW" +
+        ";type=video/*;end";
 
       window.location.href = intentUrl;
     } else {
