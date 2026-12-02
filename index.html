@@ -1145,10 +1145,13 @@ header {
   display: none !important;
 }
 .five-star-player-ticker-track {
-  display: flex;
-  flex: 0 0 auto;
-  width: max-content;
-  animation: fiveStarTickerScroll 24s linear infinite;
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  flex: 0 0 max-content !important;
+  width: max-content !important;
+  min-width: max-content !important;
+  animation: fiveStarTickerScroll 18s linear infinite !important;
+  animation-play-state: running !important;
   will-change: transform;
 }
 .five-star-player-ticker-item {
@@ -1163,11 +1166,8 @@ header {
   font-weight: 700;
 }
 @keyframes fiveStarTickerScroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .five-star-player-ticker-track { animation: none; }
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
 }
 
 /* FIVE STAR TV VIDEO IMAGE OVERLAY */
