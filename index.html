@@ -1435,6 +1435,21 @@ main {
   padding-bottom: 12px;
 }
 </style>
+<style>
+
+/* HOME MATCH DATE */
+.home-score-date {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 5px 10px 8px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+</style>
 </head>
 <body>
 
@@ -2355,6 +2370,7 @@ async function loadHomeLiveScores() {
       timeZone:"Asia/Yangon",
       day:"2-digit",
       month:"short",
+      year:"numeric",
       hour:"2-digit",
       minute:"2-digit",
       hour12:true
@@ -2368,7 +2384,7 @@ async function loadHomeLiveScores() {
     if (code === "P") return "ပင်နယ်တီ";
     if (liveCodes.has(code)) return "တိုက်ရိုက်" + (elapsed != null ? " · " + elapsed + "'" : "");
     if (finishedCodes.has(code)) return "ပွဲပြီး";
-    return kickoff(match?.fixture?.date) || "ပွဲမစသေး";
+    return "ပွဲမစသေး";
   }
 
   function render() {
@@ -2423,6 +2439,10 @@ async function loadHomeLiveScores() {
       leagueName.textContent = match.league?.name || "Football";
       league.appendChild(leagueName);
 
+      const matchDate = document.createElement("div");
+      matchDate.className = "home-score-date";
+      matchDate.textContent = kickoff(match?.fixture?.date) || "နေ့စွဲ မရရှိပါ";
+
       const row = document.createElement("div");
       row.className = "home-score-match";
 
@@ -2448,7 +2468,7 @@ async function loadHomeLiveScores() {
 
       center.append(result,status);
       row.append(home,center,away);
-      card.append(league,row);
+      card.append(league,matchDate,row);
       grid.appendChild(card);
     });
 
