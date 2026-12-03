@@ -1450,6 +1450,39 @@ main {
 }
 
 </style>
+<style>
+
+/* FOOTBALL LIVE: KEEP PLAYER STILL, SCROLL MATCH LIST ONLY */
+#moviesPage {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 190px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+#moviesPage > h2,
+#footballPlayerBox,
+#moviesPage > .football-heading {
+  flex: 0 0 auto;
+}
+
+#footballPlayerBox {
+  position: relative;
+  top: auto;
+}
+
+#footballMatchList {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 20px;
+}
+
+</style>
 </head>
 <body>
 
@@ -1556,7 +1589,7 @@ function switchPage(page) {
   Object.entries(pages).forEach(([name, element]) => {
     const active = name === page;
     element.hidden = !active;
-    element.style.display = active ? (name === "home" ? "flex" : "block") : "none";
+    element.style.display = active ? (name === "home" || name === "movies" ? "flex" : "block") : "none";
   });
 
   document.getElementById("homeTab").classList.toggle("active", page === "home");
