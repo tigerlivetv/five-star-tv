@@ -1494,6 +1494,180 @@ main {
   box-sizing: border-box !important;
 }
 </style>
+<style>
+
+/* FOOTBALL PAGE: FIX PLAYER, SCROLL LIST, REMOVE EMPTY SPACE */
+body.football-page-active {
+  height: 100dvh !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: 0 !important;
+}
+
+body.football-page-active main {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  margin: 0 auto !important;
+}
+
+body.football-page-active #viewerPanel {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding-bottom: 0 !important;
+  margin: 0 !important;
+}
+
+body.football-page-active #moviesPage {
+  display: flex;
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+body.football-page-active #footballMatchList {
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 10px !important;
+  box-sizing: border-box !important;
+}
+
+</style>
+<style>
+
+/* Remove outer frame around football player and match list */
+body.football-page-active #viewerPanel,
+body.football-page-active #moviesPage {
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+</style>
+
+<style>
+
+/* REMOVE BOTTOM NAV TOP BORDER LINE */
+#bottomNav {
+  border-top: none !important;
+  box-shadow: none !important;
+}
+
+</style>
+<style>
+
+/* CLEAN FOOTBALL LIVE: PLAYER AND MATCH LIST ONLY */
+body.football-page-active #viewerPanel {
+  flex: 1 1 auto !important;
+  height: auto !important;
+  min-height: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+
+body.football-page-active #moviesPage {
+  display: flex !important;
+  flex: 1 1 auto !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+body.football-page-active #moviesPage > h2,
+body.football-page-active #moviesPage > .football-heading,
+body.football-page-active #footballPlayerBox {
+  flex: 0 0 auto !important;
+}
+
+body.football-page-active #footballPlayerBox {
+  position: relative !important;
+  top: auto !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+
+body.football-page-active #footballMatchList {
+  display: flex !important;
+  flex: 1 1 0% !important;
+  flex-direction: column !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  padding: 0 0 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+body.football-page-active #footballMatchList .football-match {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+body.football-page-active footer {
+  display: none !important;
+}
+
+</style>
+<style>\n
+/* REMOVE FOOTBALL LIVE OUTER PANEL FRAME ONLY */
+body.football-page-active #viewerPanel.panel {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+\n</style>\n
+<style>
+/* REMOVE FOOTBALL OUTER PANEL ONLY */
+body.football-page-active #viewerPanel.panel {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  outline: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+</style>
+
 </head>
 <body>
 
@@ -1591,6 +1765,7 @@ const dateFormat = new Intl.DateTimeFormat("my-MM", {
 });
 
 function switchPage(page) {
+  document.body.classList.toggle("football-page-active", page === "movies");
   const pages = {
     home: document.getElementById("homePage"),
     movies: document.getElementById("moviesPage"),
