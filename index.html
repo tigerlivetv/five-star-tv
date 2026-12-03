@@ -1306,6 +1306,37 @@ header {
   justify-self: center !important;
 }
 
+
+/* HOME PAGE LIVE SCORES - isolated styles */
+#homeLiveScores { margin-top:18px; width:100%; text-align:left; }
+.home-score-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+.home-score-heading h3 { margin:0; font-size:19px; }
+#homeScoreDate { color:var(--muted,#aaa); font-size:12px; }
+.home-score-filters { display:flex; gap:7px; overflow-x:auto; padding:3px 0 12px; }
+.home-score-filter { flex:0 0 auto; border:1px solid var(--border,#444); border-radius:20px; padding:7px 13px; background:transparent; color:inherit; font-size:13px; cursor:pointer; }
+.home-score-filter.active { background:var(--accent,#d5a52a); border-color:var(--accent,#d5a52a); color:#111; font-weight:700; }
+.home-score-list { display:grid; gap:10px; }
+.home-score-card { border:1px solid var(--border,#444); border-radius:12px; padding:12px; background:var(--card,rgba(255,255,255,.04)); }
+.home-score-league { display:flex; align-items:center; gap:7px; color:var(--muted,#aaa); font-size:12px; margin-bottom:11px; }
+.home-score-league img { width:18px; height:18px; object-fit:contain; }
+.home-score-match { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:8px; }
+.home-score-team { display:flex; align-items:center; gap:7px; min-width:0; }
+.home-score-team.away { justify-content:flex-end; text-align:right; }
+.home-score-team img { width:27px; height:27px; object-fit:contain; flex:0 0 27px; }
+.home-score-team-name { font-size:13px; line-height:1.35; overflow-wrap:anywhere; }
+.home-score-center { min-width:62px; text-align:center; }
+.home-score-result { font-size:19px; font-weight:800; white-space:nowrap; }
+.home-score-status { margin-top:4px; font-size:11px; color:var(--muted,#aaa); }
+.home-score-status.live { color:#f04444; font-weight:700; }
+.home-score-empty { padding:22px 12px; text-align:center; color:var(--muted,#aaa); border:1px dashed var(--border,#555); border-radius:12px; font-size:14px; }
+@media(max-width:420px) {
+  .home-score-card { padding:10px; }
+  .home-score-team-name { font-size:12px; }
+  .home-score-team img { width:23px; height:23px; flex-basis:23px; }
+  .home-score-center { min-width:54px; }
+  .home-score-result { font-size:17px; }
+}
+
 </style>
 </head>
 <body>
@@ -1333,8 +1364,16 @@ header {
   </div>
   <div id="adDots" aria-label="ကြော်ငြာပုံ ရွေးချယ်ရန်"></div>
 </div>
-<div id="player">ဗီဒီယိုကို ရွေးချယ်ပါ</div>
-<div id="videoList" style="margin-top:16px"></div>
+<section id="homeLiveScores" aria-live="polite">
+  <div class="home-score-heading">
+    <h3>⚽ ယနေ့ ဘောလုံးပွဲစဉ်များ</h3>
+    <span id="homeScoreDate">မြန်မာစံတော်ချိန်</span>
+  </div>
+  <div id="homeScoreFilters" class="home-score-filters"></div>
+  <div id="homeScoreList">
+    <div class="home-score-empty">ပွဲစဉ်များကို ရယူနေပါသည်...</div>
+  </div>
+</section>
 </section>
 
 <section id="moviesPage" hidden>
@@ -1431,7 +1470,7 @@ function showMember(data) {
   loginPanel.hidden = true;
   viewerPanel.hidden = false;
   switchPage("home");
-  loadVideos();
+  loadHomeLiveScores();
   loadFootballLive();
   loadAdvertisements();
 }
@@ -2157,6 +2196,218 @@ loginButton.addEventListener("click", async () => {
 });
 
 
+
+
+async function loadHomeLiveScores() {
+  const list = document.getElementById("homeScoreList");
+  const filters = document.getElementById("homeScoreFilters");
+  const dateLabel = document.getElementById("homeScoreDate");
+  if (!list || !filters) return;
+
+  let allMatches = [];
+  let activeFilter = "all";
+
+  const liveCodes = new Set(["1H","HT","2H","ET","BT","P","LIVE"]);
+  const finishedCodes = new Set(["FT","AET","PEN"]);
+
+  function groupOf(match) {
+    const code = match?.fixture?.status?.short || "";
+    if (liveCodes.has(code)) return "live";
+    if (finishedCodes.has(code)) return "finished";
+    return "upcoming";
+  }
+
+  function makeFilter(label, value, count) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "home-score-filter" + (activeFilter === value ? " active" : "");
+    button.textContent = label + " (" + count + ")";
+    button.addEventListener("click", () => {
+      activeFilter = value;
+      render();
+    });
+    return button;
+  }
+
+  function teamNode(team, side) {
+    const box = document.createElement("div");
+    box.className = "home-score-team" + (side === "away" ? " away" : "");
+    const name = document.createElement("span");
+    name.className = "home-score-team-name";
+    name.textContent = team?.name || "အသင်းအမည်မရှိ";
+
+    if (team?.logo) {
+      const img = document.createElement("img");
+      img.src = team.logo;
+      img.alt = "";
+      img.loading = "lazy";
+      img.referrerPolicy = "no-referrer";
+      img.onerror = () => img.remove();
+      if (side === "away") box.append(name, img);
+      else box.append(img, name);
+    } else {
+      box.append(name);
+    }
+    return box;
+  }
+
+  function kickoff(value) {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return new Intl.DateTimeFormat("my-MM", {
+      timeZone:"Asia/Yangon",
+      day:"2-digit",
+      month:"short",
+      hour:"2-digit",
+      minute:"2-digit",
+      hour12:true
+    }).format(date);
+  }
+
+  function statusOf(match) {
+    const code = match?.fixture?.status?.short || "";
+    const elapsed = match?.fixture?.status?.elapsed;
+    if (code === "HT") return "ပထမပိုင်းပြီး";
+    if (code === "P") return "ပင်နယ်တီ";
+    if (liveCodes.has(code)) return "တိုက်ရိုက်" + (elapsed != null ? " · " + elapsed + "'" : "");
+    if (finishedCodes.has(code)) return "ပွဲပြီး";
+    return kickoff(match?.fixture?.date) || "ပွဲမစသေး";
+  }
+
+  function render() {
+    filters.replaceChildren();
+    const live = allMatches.filter(m => groupOf(m) === "live");
+    const upcoming = allMatches.filter(m => groupOf(m) === "upcoming");
+    const finished = allMatches.filter(m => groupOf(m) === "finished");
+
+    filters.append(
+      makeFilter("အားလုံး","all",allMatches.length),
+      makeFilter("တိုက်ရိုက်","live",live.length),
+      makeFilter("မစသေး","upcoming",upcoming.length),
+      makeFilter("ပြီးဆုံး","finished",finished.length)
+    );
+
+    const selected = activeFilter === "all"
+      ? allMatches
+      : allMatches.filter(m => groupOf(m) === activeFilter);
+
+    list.replaceChildren();
+
+    if (!selected.length) {
+      const empty = document.createElement("div");
+      empty.className = "home-score-empty";
+      empty.textContent = allMatches.length
+        ? "ဒီအမျိုးအစားမှာ ပွဲစဉ်မရှိသေးပါ။"
+        : "ဒီနေ့အတွက် ဘောလုံးပွဲစဉ် မရှိသေးပါ။";
+      list.appendChild(empty);
+      return;
+    }
+
+    const grid = document.createElement("div");
+    grid.className = "home-score-list";
+
+    selected.forEach(match => {
+      const card = document.createElement("article");
+      card.className = "home-score-card";
+
+      const league = document.createElement("div");
+      league.className = "home-score-league";
+
+      if (match.league?.logo) {
+        const logo = document.createElement("img");
+        logo.src = match.league.logo;
+        logo.alt = "";
+        logo.loading = "lazy";
+        logo.onerror = () => logo.remove();
+        league.appendChild(logo);
+      }
+
+      const leagueName = document.createElement("span");
+      leagueName.textContent = match.league?.name || "Football";
+      league.appendChild(leagueName);
+
+      const row = document.createElement("div");
+      row.className = "home-score-match";
+
+      const home = teamNode(match.teams?.home,"home");
+      const away = teamNode(match.teams?.away,"away");
+
+      const center = document.createElement("div");
+      center.className = "home-score-center";
+
+      const result = document.createElement("div");
+      result.className = "home-score-result";
+
+      const group = groupOf(match);
+      const hg = match.goals?.home;
+      const ag = match.goals?.away;
+      result.textContent = group === "upcoming"
+        ? "VS"
+        : (hg == null ? "–" : hg) + " - " + (ag == null ? "–" : ag);
+
+      const status = document.createElement("div");
+      status.className = "home-score-status" + (group === "live" ? " live" : "");
+      status.textContent = statusOf(match);
+
+      center.append(result,status);
+      row.append(home,center,away);
+      card.append(league,row);
+      grid.appendChild(card);
+    });
+
+    list.appendChild(grid);
+  }
+
+  async function refresh() {
+    try {
+      const response = await fetch(
+        SUPABASE_URL + "/functions/v1/home-live-scores",
+        {
+          method:"GET",
+          cache:"no-store",
+          headers:{ "apikey":SUPABASE_KEY }
+        }
+      );
+
+      const result = await response.json();
+      if (!response.ok || !result.success || !Array.isArray(result.matches)) {
+        throw new Error(result.error || "Live Scores ရယူမရပါ။");
+      }
+
+      allMatches = result.matches;
+      allMatches.sort((a,b) =>
+        new Date(a.fixture?.date || 0) - new Date(b.fixture?.date || 0)
+      );
+
+      if (dateLabel) {
+        dateLabel.textContent = "မြန်မာစံတော်ချိန် · " + (result.date || "");
+      }
+      render();
+    } catch (error) {
+      list.replaceChildren();
+      const failed = document.createElement("div");
+      failed.className = "home-score-empty";
+      failed.textContent = error.message || "ပွဲစဉ်များ ရယူရာတွင် အမှားဖြစ်နေပါသည်။";
+      list.appendChild(failed);
+    }
+  }
+
+  list.replaceChildren();
+  const loading = document.createElement("div");
+  loading.className = "home-score-empty";
+  loading.textContent = "ပွဲစဉ်များကို ရယူနေပါသည်...";
+  list.appendChild(loading);
+
+  await refresh();
+
+  if (!window.__fiveStarHomeScoresTimer) {
+    window.__fiveStarHomeScoresTimer = setInterval(() => {
+      const home = document.getElementById("homePage");
+      if (home && !home.hidden) refresh();
+    },15 * 60 * 1000);
+  }
+}
 
 async function loadVideos() {
   const list = document.getElementById("videoList");

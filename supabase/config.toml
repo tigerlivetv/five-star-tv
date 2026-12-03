@@ -11,3 +11,6 @@ verify_jwt = true
 
 [functions.verify-session]
 verify_jwt = false
+
+[functions.home-live-scores]
+verify_jwt = false
