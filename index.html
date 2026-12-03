@@ -1337,13 +1337,61 @@ header {
   .home-score-result { font-size:17px; }
 }
 
+
+/* HOME LIVE SCORE PAGE SCROLL FIX */
+html, body {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body {
+  display: block !important;
+  padding-bottom: 90px !important;
+}
+
+main {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+#viewerPanel {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+  padding-bottom: 100px !important;
+}
+
+#homePage {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+#homeLiveScores,
+#homeScoreList {
+  height: auto !important;
+  min-height: 0 !important;
+  overflow: visible !important;
+}
+
+#bottomNav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1000;
+}
+
 </style>
 </head>
 <body>
-<header>
-<div class="brand">★ FIVE STAR TV ★</div>
-<p>သင့်အတွက် ဖျော်ဖြေရေးကမ္ဘာ</p>
-</header>
+
 
 <main>
 <section class="panel" id="loginPanel">
@@ -1356,8 +1404,7 @@ header {
 
 <section class="panel" id="viewerPanel" hidden>
 <section id="homePage">
-<h2>FIVE STAR TV</h2>
-<p class="small">ကြိုက်နှစ်သက်ရာ ရုပ်ရှင်နှင့် ဇာတ်လမ်းတွဲများကို ကြည့်ရှုနိုင်ပါသည်။</p>
+
 
 <section id="homeLiveScores" aria-live="polite">
   <div class="home-score-heading">
