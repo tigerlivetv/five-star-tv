@@ -1401,6 +1401,40 @@ main {
 }
 
 </style>
+
+<style>
+/* HOMEPAGE: FIXED FILTERS + SCROLLABLE MATCH LIST */
+#homePage {
+  display: flex;
+  flex-direction: column !important;
+  height: calc(100dvh - 145px) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#homeLiveScores {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+.home-score-heading,
+.home-score-filters {
+  flex: 0 0 auto !important;
+}
+
+#homeScoreList {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 12px;
+}
+</style>
 </head>
 <body>
 
@@ -1507,7 +1541,7 @@ function switchPage(page) {
   Object.entries(pages).forEach(([name, element]) => {
     const active = name === page;
     element.hidden = !active;
-    element.style.display = active ? "block" : "none";
+    element.style.display = active ? (name === "home" ? "flex" : "block") : "none";
   });
 
   document.getElementById("homeTab").classList.toggle("active", page === "home");
