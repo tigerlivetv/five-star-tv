@@ -1498,9 +1498,17 @@ const dateFormat = new Intl.DateTimeFormat("my-MM", {
 });
 
 function switchPage(page) {
-  document.getElementById("homePage").hidden = page !== "home";
-  document.getElementById("moviesPage").hidden = page !== "movies";
-  document.getElementById("accountPage").hidden = page !== "account";
+  const pages = {
+    home: document.getElementById("homePage"),
+    movies: document.getElementById("moviesPage"),
+    account: document.getElementById("accountPage")
+  };
+
+  Object.entries(pages).forEach(([name, element]) => {
+    const active = name === page;
+    element.hidden = !active;
+    element.style.display = active ? "block" : "none";
+  });
 
   document.getElementById("homeTab").classList.toggle("active", page === "home");
   document.getElementById("moviesTab").classList.toggle("active", page === "movies");
