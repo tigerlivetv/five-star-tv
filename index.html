@@ -1452,36 +1452,47 @@ main {
 </style>
 <style>
 
-/* FOOTBALL LIVE: KEEP PLAYER STILL, SCROLL MATCH LIST ONLY */
+/* FOOTBALL LIVE: PLAYER STAYS, MATCH LIST SCROLLS */
 #moviesPage {
-  display: flex;
-  flex-direction: column;
-  height: calc(100dvh - 190px);
-  min-height: 0;
-  overflow: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  height: calc(100dvh - 190px) !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
 }
 
 #moviesPage > h2,
 #footballPlayerBox,
 #moviesPage > .football-heading {
-  flex: 0 0 auto;
+  flex: 0 0 auto !important;
 }
 
 #footballPlayerBox {
-  position: relative;
-  top: auto;
+  position: relative !important;
+  top: auto !important;
+  width: 100%;
+  flex-shrink: 0 !important;
 }
 
 #footballMatchList {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 1 1 0% !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  overscroll-behavior-y: contain;
   padding-bottom: 20px;
 }
 
+#footballMatchList .football-match {
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
 </style>
 </head>
 <body>
